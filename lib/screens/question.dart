@@ -117,7 +117,9 @@ class _Verset extends StatelessWidget {
           color: encre,
         ),
       ),
-      Text(extrait.traduction, style: texte(16)),
+      Text(extrait.texte, style: texte(16)),
+      if (extrait.notes case final notes?)
+        Text(notes, style: texte(13, couleur: encreDouce)),
       Text(
         '$sourate, verset ${extrait.verset}',
         style: texte(14, couleur: cuivre, gras: true),

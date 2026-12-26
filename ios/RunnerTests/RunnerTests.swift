@@ -27,13 +27,15 @@ struct RunnerTests {
     #expect(suite == [4, 9, 6, 1, 7, 10, 3, 2, 10, 5, 1, 4, 9, 6, 8, 7, 9, 5, 10, 7])
   }
 
-  /// Vérifie que Hook.json se lit et enregistre une image du widget de chaque question.
+  /// Vérifie que Hook.json se lit et enregistre des images du widget.
   @MainActor @Test func imagesDuWidget() throws {
     let hooks = Bundle.main.bundleURL
       .appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/Hook.json")
     let questions = try JSONDecoder().decode([Question].self, from: Data(contentsOf: hooks))
     #expect(!questions.isEmpty)
-    for question in questions {
+    // Les plus longues : ce sont elles qui risquent d'être coupées.
+    let longues = questions.sorted { $0.hookCourt.count > $1.hookCourt.count }.prefix(8)
+    for question in questions.prefix(1) + longues {
       try enregistrer(VueShams(question: question), "widget-\(question.id)")
     }
     try enregistrer(VueShams(question: questions[0], prochaine: 21), "widget-vu")

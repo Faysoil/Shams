@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shams/hooks.dart';
 import 'package:shams/main.dart';
 import 'package:shams/planning.dart';
+import 'package:shams/screens/question.dart';
 import 'package:shams/ecran_verrouille.dart';
 
 void main() {
@@ -15,6 +16,30 @@ void main() {
       expect(h.extraits, isNotEmpty);
       expect(h.reponse, isNotEmpty);
       expect(h.source, isNotEmpty);
+      for (final e in h.extraits) {
+        final notes = e.notes;
+        expect(notes == null ? e.texte : '${e.texte}\n\n$notes', e.traduction);
+        expect(e.texte, isNot(contains('\n')));
+      }
+    }
+  });
+
+  testWidgets('chaque question tient sur un écran étroit', (t) async {
+    t.view.physicalSize = const Size(320, 9000);
+    t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    final hooks = (await t.runAsync(() => chargerHooks(rootBundle)))!;
+    for (final h in hooks) {
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: QuestionVue(key: ValueKey(h.id), hook: h),
+          ),
+        ),
+      );
+      expect(t.takeException(), isNull, reason: 'question ${h.id}');
     }
   });
 

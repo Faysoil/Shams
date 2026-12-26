@@ -17,7 +17,18 @@ class Extrait {
 
   final String verset;
   final String arabe;
+
+  /// Avec les notes du traducteur, à la fin. QuranEnc.com interdit de les
+  /// enlever : [texte] et [notes] doivent être affichés tous les deux.
   final String traduction;
+
+  int get _finDuTexte => traduction.indexOf('\n\n[');
+
+  String get texte =>
+      _finDuTexte < 0 ? traduction : traduction.substring(0, _finDuTexte);
+
+  String? get notes =>
+      _finDuTexte < 0 ? null : traduction.substring(_finDuTexte + 2);
 }
 
 /// Une question de `assets/Hook.json`, avec sa réponse.

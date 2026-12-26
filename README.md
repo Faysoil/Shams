@@ -13,7 +13,7 @@ Tests : `flutter test`, et pour la notification, dans le dossier `android` : `./
 
 ## Où est quoi
 
-- `assets/Hook.json` : les questions. Pour l'instant, 3 exemples à faire relire. Ne jamais changer un `id`.
+- `assets/Hook.json` : les 180 questions, pas encore relues. Ne jamais changer un `id`, ni enlever la source ou les notes du traducteur (règle de QuranEnc.com).
 - `lib/planning.dart` : choisit la question du moment, dans un ordre mélangé sans répétition.
 - `lib/screens/` : choix de la notification (page principale sur Android), question du moment, réglages.
 - `NotificationShams.kt`, dans `android/app/src/main/kotlin/` : les 3 modèles de notification pour l'écran verrouillé.
@@ -27,4 +27,4 @@ Le texte arabe utilise les signes Unicode standard (U+08F0 à U+08F2 et U+06DF),
 
 ## À venir
 
-Vrai contenu de `Hook.json`, onglet Coran.
+Relecture des questions, onglet Coran, questions en ligne avec Supabase.
