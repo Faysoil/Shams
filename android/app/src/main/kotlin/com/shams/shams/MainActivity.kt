@@ -62,12 +62,8 @@ class MainActivity : FlutterActivity() {
                         reponse.success(null)
                     }
                     "batterie" -> {
-                        @SuppressLint("BatteryLife")
-                        val demande = Intent(
-                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                            Uri.fromParts("package", packageName, null),
-                        )
-                        ouvrir(demande)
+                        // La liste du téléphone : Google Play limite la demande directe.
+                        ouvrir(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                         reponse.success(null)
                     }
                     "testerChangement" -> {

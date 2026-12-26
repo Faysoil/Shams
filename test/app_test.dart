@@ -111,9 +111,9 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Activer le démarrage automatique'));
     expect(appels.map((a) => a.method), contains('demarrageAuto'));
-    await t.ensureVisible(find.text('Autoriser en arrière-plan'));
+    await t.ensureVisible(find.text('Ne pas endormir Shams'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Autoriser en arrière-plan'));
+    await t.tap(find.text('Ne pas endormir Shams'));
     expect(appels.last.method, 'batterie');
 
     // Au retour, un réglage fait disparaît de la liste.
@@ -121,7 +121,7 @@ void main() {
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pumpAndSettle();
-    expect(find.text('Autoriser en arrière-plan'), findsNothing);
+    expect(find.text('Ne pas endormir Shams'), findsNothing);
     expect(find.text('Activer le démarrage automatique'), findsOneWidget);
 
     await t.scrollUntilVisible(find.text('Illustrée'), 200);

@@ -173,13 +173,19 @@ class _Reglages extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Pour que la question change à l’heure, même quand l’app est fermée :',
+          'Facultatif : pour que la question change pile à l’heure, même quand '
+          'l’app est fermée.',
           style: texte(15, couleur: _clair),
         ),
         if (batterie)
-          _bouton(
-            'Autoriser en arrière-plan',
-            EcranVerrouille.autoriserBatterie,
+          _bouton('Ne pas endormir Shams', EcranVerrouille.ouvrirBatterie),
+        if (batterie)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              'Dans la liste, choisis Shams, puis « Ne pas optimiser ».',
+              style: texte(14, couleur: _clair),
+            ),
           ),
         if (demarrage)
           _bouton(

@@ -68,9 +68,8 @@ class EcranVerrouille {
   static Future<void> ouvrirReglagesNotification() =>
       canal.invokeMethod<void>('reglagesNotification');
 
-  /// Demande à Android de ne pas endormir l'app.
-  static Future<void> autoriserBatterie() =>
-      canal.invokeMethod<void>('batterie');
+  /// Ouvre la liste des apps que le téléphone n'endort pas.
+  static Future<void> ouvrirBatterie() => canal.invokeMethod<void>('batterie');
 
   /// Montre la question suivante après [delai], par le même chemin que le vrai
   /// changement. Seulement pour les développeurs.
