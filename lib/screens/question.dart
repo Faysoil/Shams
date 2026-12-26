@@ -28,6 +28,8 @@ class QuestionVue extends StatelessWidget {
                 if (extraits.isNotEmpty) _Verset(hook.sourate, extraits.first),
                 _Bloc(titreBloc: 'L’histoire', corps: hook.explication),
                 for (final e in extraits.skip(1)) _Verset(hook.sourate, e),
+                if (hook.interpretation case final interpretation?)
+                  _Bloc(titreBloc: 'L’interprétation', corps: interpretation),
                 Text(hook.source, style: texte(14, couleur: encreDouce)),
               ],
             ),

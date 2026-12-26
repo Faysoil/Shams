@@ -42,6 +42,7 @@ class Hook {
     required this.versets,
     required this.reponse,
     required this.explication,
+    this.interpretation,
     required this.extraits,
     required this.source,
   });
@@ -55,6 +56,7 @@ class Hook {
     versets: j['versets'] as String,
     reponse: j['reponse'] as String,
     explication: j['explication'] as String,
+    interpretation: j['interpretation'] as String?,
     extraits: [
       for (final e in j['extraits'] as List)
         Extrait.fromJson(e as Map<String, dynamic>),
@@ -75,6 +77,9 @@ class Hook {
   final String versets;
   final String reponse;
   final String explication;
+
+  /// Ce que le tafsir dit de ces versets.
+  final String? interpretation;
   final List<Extrait> extraits;
   final String source;
 

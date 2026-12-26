@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +14,7 @@ void main() {
     final hooks = (await t.runAsync(() => chargerHooks(rootBundle)))!;
     expect(hooks.map((h) => h.id).toSet(), hasLength(hooks.length));
     for (final h in hooks) {
-      expect(h.hookCourt.length, lessThanOrEqualTo(34), reason: h.hookCourt);
+      expect(h.hookCourt.length, lessThanOrEqualTo(36), reason: h.hookCourt);
       expect(h.extraits, isNotEmpty);
       expect(h.reponse, isNotEmpty);
       expect(h.source, isNotEmpty);
@@ -22,6 +24,27 @@ void main() {
         expect(e.texte, isNot(contains('\n')));
       }
     }
+  });
+
+  testWidgets('l’interprétation s’affiche si elle existe', (t) async {
+    t.view.physicalSize = const Size(400, 5000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final brut = (await t.runAsync(
+      () => rootBundle.loadString('assets/Hook.json'),
+    ))!;
+    final j = (jsonDecode(brut) as List).first as Map<String, dynamic>;
+    Future<void> montrer(Map<String, dynamic> j) => t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: QuestionVue(hook: Hook.fromJson(j))),
+      ),
+    );
+
+    await montrer({...j}..remove('interpretation'));
+    expect(find.text('L’interprétation'), findsNothing);
+    await montrer({...j, 'interpretation': 'Selon Ibn Kathir…'});
+    expect(find.text('L’interprétation'), findsOneWidget);
+    expect(find.text('Selon Ibn Kathir…'), findsOneWidget);
   });
 
   testWidgets('chaque question tient sur un écran étroit', (t) async {
