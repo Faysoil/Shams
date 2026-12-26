@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "image": "caverne",
+    "hook": "Pourquoi Dieu a-t-Il fait dormir ces jeunes plus de 300 ans ?",
+    "hook_court": "Pourquoi ont-ils dormi 300 ans ?",
+    "accroche": "Ils ont tout quitté pour leur foi.",
+    "sourate": "Al-Kahf",
+    "versets": "9-26",
+    "reponse": "Pour montrer que Sa promesse est vraie et que l’Heure ne fait aucun doute. Le verset 21 le dit lui-même.",
+    "explication": "Des jeunes croient en un Dieu unique, alors que leur peuple adore d’autres divinités. Ils se réfugient dans une caverne et demandent la miséricorde de leur Seigneur. À leur réveil, ils pensent avoir dormi un jour, ou moins.",
+    "extraits": [
+      {
+        "verset": "21, extrait",
+        "arabe": "وَكَذَٰلِكَ أَعۡثَرۡنَا عَلَيۡهِمۡ لِيَعۡلَمُوٓا۟ أَنَّ وَعۡدَ ٱللَّهِ حَقࣱّ وَأَنَّ ٱلسَّاعَةَ لَا رَيۡبَ فِيهَآ",
+        "traduction": "Et c'est ainsi que Nous fîmes qu'ils furent découverts, afin qu'ils [les gens de la cité] sachent que la promesse d'Allah est vérité et qu'il n'y ait point de doute au sujet de l'Heure."
+      },
+      {
+        "verset": "25",
+        "arabe": "وَلَبِثُوا۟ فِي كَهۡفِهِمۡ ثَلَٰثَ مِا۟ئَةࣲ سِنِينَ وَٱزۡدَادُوا۟ تِسۡعࣰا",
+        "traduction": "Or, ils demeurèrent dans leur caverne trois cents ans et en ajoutèrent neuf (années)."
+      }
+    ],
+    "source": "Exemple à faire relire. Texte et traduction : quran-json 3.1.2"
+  },
+  {
+    "id": 2,
+    "hook": "Mais qui étaient les Quraych ?",
+    "hook_court": "Qui étaient les Quraych ?",
+    "accroche": "Une sourate porte leur nom.",
+    "sourate": "Quraych",
+    "versets": "1-4",
+    "reponse": "La tribu de La Mecque à qui cette sourate rappelle les bienfaits de son Seigneur.",
+    "explication": "La sourate évoque leurs voyages d’hiver et d’été. Elle les appelle ensuite à adorer le Seigneur de la Ka’ba, qui les a nourris et mis en sécurité.",
+    "extraits": [
+      {
+        "verset": "3",
+        "arabe": "فَلۡيَعۡبُدُوا۟ رَبَّ هَٰذَا ٱلۡبَيۡتِ",
+        "traduction": "Qu'ils adorent donc le Seigneur de cette Maison [la Ka'ba]."
+      },
+      {
+        "verset": "4",
+        "arabe": "ٱلَّذِيٓ أَطۡعَمَهُم مِّن جُوعࣲ وَءَامَنَهُم مِّنۡ خَوۡفِۭ",
+        "traduction": "qui les a nourris contre la faim et rassurés de la crainte."
+      }
+    ],
+    "source": "Exemple à faire relire. Texte et traduction : quran-json 3.1.2"
+  },
+  {
+    "id": 3,
+    "hook": "Qu’est-il arrivé aux gens de l’Éléphant ?",
+    "hook_court": "Qui a vaincu l’Éléphant ?",
+    "accroche": "Leur ruse n’a servi à rien.",
+    "sourate": "Al-Fil",
+    "versets": "1-5",
+    "reponse": "Dieu a rendu leur ruse vaine et a envoyé sur eux des oiseaux par volées.",
+    "explication": "La sourate raconte leur fin en cinq versets courts. Les oiseaux leur lancent des pierres d’argile, et il ne reste d’eux qu’une paille mâchée.",
+    "extraits": [
+      {
+        "verset": "3",
+        "arabe": "وَأَرۡسَلَ عَلَيۡهِمۡ طَيۡرًا أَبَابِيلَ",
+        "traduction": "et envoyé sur eux des oiseaux par volées."
+      },
+      {
+        "verset": "5",
+        "arabe": "فَجَعَلَهُمۡ كَعَصۡفࣲ مَّأۡكُولِۭ",
+        "traduction": "Et Il les a rendus semblables à une paille mâchée."
+      }
+    ],
+    "source": "Exemple à faire relire. Texte et traduction : quran-json 3.1.2"
+  }
+]

@@ -1,0 +1,173 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shams/hooks.dart';
+import 'package:shams/main.dart';
+import 'package:shams/planning.dart';
+import 'package:shams/widget_android.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets('Hook.json est valide', (t) async {
+    final hooks = (await t.runAsync(() => chargerHooks(rootBundle)))!;
+    expect(hooks.map((h) => h.id).toSet(), hasLength(hooks.length));
+    for (final h in hooks) {
+      expect(h.hookCourt.length, lessThanOrEqualTo(34), reason: h.hookCourt);
+      expect(h.extraits, isNotEmpty);
+      expect(h.reponse, isNotEmpty);
+      expect(h.source, isNotEmpty);
+    }
+  });
+
+  late DateTime horloge;
+  late Planning p;
+  late List<MethodCall> appels;
+  late Map<String, Object?> etat;
+  late bool autorise;
+
+  Future<void> preparer(WidgetTester t) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    SharedPreferences.setMockInitialValues({});
+    horloge = DateTime(2026, 12, 25, 13, 59, 58);
+    p = Planning(
+      hooks: (await t.runAsync(() => chargerHooks(rootBundle)))!,
+      prefs: await SharedPreferences.getInstance(),
+      maintenant: () => horloge,
+    );
+    appels = [];
+    etat = {'modele': null, 'xiaomi': true};
+    autorise = true;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      WidgetAndroid.canal,
+      (appel) async {
+        appels.add(appel);
+        switch (appel.method) {
+          case 'etat':
+            return etat;
+          case 'activer':
+            if (autorise) etat['modele'] = appel.arguments;
+            return autorise;
+          case 'desactiver':
+            etat['modele'] = null;
+        }
+        return null;
+      },
+    );
+  }
+
+  const bouton = 'Afficher sur l’écran verrouillé';
+
+  testWidgets(
+    's’ouvre sur le choix, un appui sur la notification mène à la réponse',
+    (t) async {
+      await preparer(t);
+      await t.pumpWidget(ShamsApp(planning: p));
+      await t.pumpAndSettle();
+      expect(find.text('Choisis ton modèle'), findsOneWidget);
+      expect(find.text(p.actuelle.hook.hook), findsNothing);
+      final (ordre, depart) = p.ordre;
+      expect(appels.firstWhere((a) => a.method == 'synchroniser').arguments, {
+        'ordre': ordre,
+        'depart': depart,
+      });
+
+      await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'shams/widget',
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('ouvrirQuestion'),
+        ),
+        (_) {},
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Choisis ton modèle'), findsNothing);
+      expect(find.text(p.actuelle.hook.hook), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets('activer, changer de modèle, puis retirer', (t) async {
+    await preparer(t);
+    await t.pumpWidget(ShamsApp(planning: p));
+    await t.pumpAndSettle();
+    expect(find.text('Affichée'), findsNothing);
+    expect(find.text('Ouvrir ce réglage'), findsNothing);
+
+    await t.tap(find.text(bouton));
+    await t.pumpAndSettle();
+    expect(etat['modele'], 'classique');
+    expect(find.textContaining('Verrouille ton téléphone'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Ouvrir ce réglage'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ouvrir ce réglage'));
+    expect(appels.map((a) => a.method), contains('demarrageAuto'));
+
+    await t.scrollUntilVisible(find.text('Illustrée'), 200);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Illustrée'));
+    await t.pumpAndSettle();
+    await t.tap(find.text(bouton));
+    await t.pumpAndSettle();
+    expect(etat['modele'], 'illustree');
+    expect(find.text('Affichée'), findsOneWidget);
+
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ne plus afficher'));
+    await t.pumpAndSettle();
+    expect(etat['modele'], null);
+    expect(find.text(bouton), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('notifications refusées : on mène au réglage', (t) async {
+    await preparer(t);
+    autorise = false;
+    await t.pumpWidget(ShamsApp(planning: p));
+    await t.pumpAndSettle();
+    await t.tap(find.text(bouton));
+    await t.pumpAndSettle();
+    expect(find.text('Affichée'), findsNothing);
+    await t.tap(find.text('Autoriser'));
+    await t.pumpAndSettle();
+    expect(appels.map((a) => a.method), contains('reglagesNotification'));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('question du moment, passées, retour, réglages', (t) async {
+    await preparer(t);
+    final premiere = p.actuelle.hook.hook;
+    await t.pumpWidget(ShamsApp(planning: p, surQuestion: true));
+    expect(find.text(premiere), findsOneWidget);
+    await t.drag(find.byType(ListView).first, const Offset(0, -500));
+    await t.pump();
+    expect(find.text('La réponse'), findsOneWidget);
+
+    // À 14 h, la question change toute seule.
+    horloge = DateTime(2026, 12, 25, 14, 0, 1);
+    await t.pump(const Duration(seconds: 3));
+    expect(p.actuelle.hook.hook, isNot(premiere));
+    expect(find.text(p.actuelle.hook.hook), findsOneWidget);
+    expect(find.text(premiere), findsNothing);
+
+    await t.tap(find.text('Passées'));
+    await t.pumpAndSettle();
+    await t.tap(find.text(premiere));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).last, const Offset(0, -500));
+    await t.pump();
+    expect(find.text('La réponse'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Réglages'));
+    await t.pumpAndSettle();
+    expect(find.text('Nouvelle question'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+}

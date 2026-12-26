@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shams</string>
+    <string name="widget_vide">Ouvre Shams pour voir ta première question.</string>
+    <string name="widget_riche">Riche</string>
+    <string name="widget_compact">Compact</string>
+    <string name="widget_discret">Discret</string>
+    <string name="widget_description">Une nouvelle question toutes les 8 heures.</string>
+    <string name="exemple_question">Pourquoi Dieu a-t-Il fait dormir ces jeunes plus de 300 ans ?</string>
+    <string name="exemple_question_courte">Pourquoi ont-ils dormi 300 ans ?</string>
+    <string name="exemple_accroche">Ils ont tout quitté pour leur foi.</string>
+    <string name="exemple_reference">Al-Kahf · v. 9–26</string>
+</resources>
