@@ -23,6 +23,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.Calendar
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -32,14 +33,37 @@ class NotificationTest {
     private val gestionnaire get() = contexte.getSystemService(NotificationManager::class.java)
     private val alarmes get() = shadowOf(contexte.getSystemService(AlarmManager::class.java))
     private val affichee: Notification? get() = shadowOf(gestionnaire).getNotification(1)
-    private val creneau get() = PlanningWidget.creneau(System.currentTimeMillis())
+    private val creneau get() = PlanningNotification.creneau(System.currentTimeMillis())
 
     private fun texte(cle: String) = affichee!!.extras.getCharSequence(cle)?.toString()
+
+    /** Mêmes valeurs que dans test/planning_test.dart. */
+    @Test
+    fun `mêmes créneaux que l'app`() {
+        fun heure(j: Int, h: Int, m: Int = 0) = Calendar.getInstance().apply {
+            clear()
+            set(2026, Calendar.DECEMBER, j, h, m)
+        }.timeInMillis
+        assertEquals(62437, PlanningNotification.creneau(heure(25, 14, 27)))
+        assertEquals(62435, PlanningNotification.creneau(heure(25, 5, 59)))
+        assertEquals(heure(24, 22), PlanningNotification.debutCreneau(62435))
+        assertEquals(heure(25, 6), PlanningNotification.debutCreneau(62436))
+        assertEquals(heure(25, 14), PlanningNotification.debutCreneau(62437))
+    }
+
+    @Test
+    fun `seul un appui sur la notification ouvre la réponse`() {
+        val appui = Intent(MainActivity.OUVRIR_QUESTION)
+        assertTrue(MainActivity.ouvertParNotification(appui))
+        assertFalse(MainActivity.ouvertParNotification(Intent(Intent.ACTION_MAIN)))
+        appui.addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        assertFalse(MainActivity.ouvertParNotification(appui))
+    }
 
     @Test
     fun `les 3 modèles`() {
         for (id in 1..3) {
-            PlanningWidget.enregistrer(contexte, listOf(id), creneau)
+            PlanningNotification.enregistrer(contexte, listOf(id), creneau)
             NotificationShams.activer(contexte, "minimaliste")
             assertTrue(texte(Notification.EXTRA_TITLE)!!.endsWith("?"))
             assertNull(texte(Notification.EXTRA_TEXT))
@@ -61,12 +85,12 @@ class NotificationTest {
 
     @Test
     fun `change au créneau suivant et revient après un redémarrage`() {
-        PlanningWidget.enregistrer(contexte, listOf(1, 2), creneau - 1)
+        PlanningNotification.enregistrer(contexte, listOf(1, 2), creneau - 1)
         NotificationShams.afficher(contexte)
         assertNull(affichee)
         NotificationShams.activer(contexte, "classique")
         assertEquals("Quraych · v. 1–4", texte(Notification.EXTRA_TEXT))
-        assertEquals(PlanningWidget.debutCreneau(creneau + 1) + 1000, alarmes.peekNextScheduledAlarm()!!.triggerAtMs)
+        assertEquals(PlanningNotification.debutCreneau(creneau + 1) + 1000, alarmes.peekNextScheduledAlarm()!!.triggerAtMs)
 
         gestionnaire.cancelAll()
         NotificationShams().onReceive(contexte, Intent(Intent.ACTION_BOOT_COMPLETED))
@@ -84,7 +108,7 @@ class NotificationTest {
     @Test
     fun `rendu`() {
         val dossier = File("../../build/apercus").apply { mkdirs() }
-        PlanningWidget.enregistrer(contexte, listOf(1), creneau)
+        PlanningNotification.enregistrer(contexte, listOf(1), creneau)
         for (m in listOf("minimaliste", "classique", "illustree")) {
             NotificationShams.activer(contexte, m)
             val b = Notification.Builder.recoverBuilder(contexte, affichee)

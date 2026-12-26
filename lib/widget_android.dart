@@ -54,9 +54,9 @@ class WidgetAndroid {
       canal.invokeMethod<void>('demarrageAuto');
 
   /// `true` si l'app vient d'être lancée en touchant la notification.
-  static Future<bool> ouvertParWidget() async =>
+  static Future<bool> ouvertParNotification() async =>
       disponible &&
-      (await canal.invokeMethod<bool>('ouvertParWidget') ?? false);
+      (await canal.invokeMethod<bool>('ouvertParNotification') ?? false);
 
   /// [action] est appelée quand on touche la notification, l'app étant déjà
   /// ouverte.

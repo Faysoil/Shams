@@ -24,16 +24,15 @@ class MainActivity : FlutterActivity() {
             setMethodCallHandler { appel, reponse ->
                 when (appel.method) {
                     "synchroniser" -> {
-                        PlanningWidget.enregistrer(
+                        PlanningNotification.enregistrer(
                             applicationContext,
                             appel.argument<List<Int>>("ordre")!!,
                             appel.argument<Int>("depart")!!,
                         )
-                        WidgetShams.tous.values.forEach { it.actualiser(applicationContext) }
                         NotificationShams.afficher(applicationContext)
                         reponse.success(null)
                     }
-                    "ouvertParWidget" -> reponse.success(ouvertParWidget(intent))
+                    "ouvertParNotification" -> reponse.success(ouvertParNotification(intent))
                     "etat" -> reponse.success(
                         mapOf(
                             "modele" to NotificationShams.modele(this@MainActivity)
@@ -119,7 +118,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         /** Rouvrir l'app depuis les apps récentes n'est pas un appui sur la notification. */
-        fun ouvertParWidget(intent: Intent) = intent.action == OUVRIR_QUESTION &&
+        fun ouvertParNotification(intent: Intent) = intent.action == OUVRIR_QUESTION &&
             intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
 
         const val OUVRIR_QUESTION = "com.shams.shams.OUVRIR_QUESTION"

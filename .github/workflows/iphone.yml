@@ -1,0 +1,61 @@
+name: iPhone
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Flutter
+        run: |
+          git clone --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Tests de l'app
+        run: flutter test
+
+      - name: Tests du widget dans le simulateur
+        run: |
+          flutter build ios --simulator --debug
+          id=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          echo "SIMULATEUR=$id" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/captures"
+          cd ios
+          TEST_RUNNER_CAPTURES="$RUNNER_TEMP/captures" xcodebuild test \
+            -workspace Runner.xcworkspace -scheme Runner \
+            -destination "id=$id" CODE_SIGNING_ALLOWED=NO
+
+      - name: Captures de l'app dans le simulateur
+        run: |
+          xcrun simctl bootstatus "$SIMULATEUR" -b
+          xcrun simctl install "$SIMULATEUR" build/ios/iphonesimulator/Runner.app
+          xcrun simctl spawn "$SIMULATEUR" pluginkit -m -v | grep com.shams.shams.widget || echo "Widget non listé"
+          xcrun simctl launch "$SIMULATEUR" com.shams.shams
+          sleep 20
+          xcrun simctl io "$SIMULATEUR" screenshot "$RUNNER_TEMP/captures/app.png"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: ${{ runner.temp }}/captures
+
+      - name: Compiler pour un vrai iPhone, sans signature
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry Shams-non-signe.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shams-iPhone
+          path: Shams-non-signe.ipa

@@ -5,7 +5,6 @@ import 'package:shams/hooks.dart';
 import 'package:shams/main.dart';
 import 'package:shams/planning.dart';
 import 'package:shams/widget_android.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('Hook.json est valide', (t) async {
@@ -31,11 +30,9 @@ void main() {
     t.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearAllTestValues);
-    SharedPreferences.setMockInitialValues({});
     horloge = DateTime(2026, 12, 25, 13, 59, 58);
     p = Planning(
       hooks: (await t.runAsync(() => chargerHooks(rootBundle)))!,
-      prefs: await SharedPreferences.getInstance(),
       maintenant: () => horloge,
     );
     appels = [];
@@ -139,7 +136,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('question du moment, passées, retour, réglages', (t) async {
+  testWidgets('question du moment et réglages', (t) async {
     await preparer(t);
     final premiere = p.actuelle.hook.hook;
     await t.pumpWidget(ShamsApp(planning: p, surQuestion: true));
@@ -155,19 +152,40 @@ void main() {
     expect(find.text(p.actuelle.hook.hook), findsOneWidget);
     expect(find.text(premiere), findsNothing);
 
-    await t.tap(find.text('Passées'));
-    await t.pumpAndSettle();
-    await t.tap(find.text(premiere));
-    await t.pumpAndSettle();
-    await t.drag(find.byType(ListView).last, const Offset(0, -500));
-    await t.pump();
-    expect(find.text('La réponse'), findsOneWidget);
-    await t.pageBack();
-    await t.pumpAndSettle();
-
+    expect(find.text('Passées'), findsNothing);
     await t.tap(find.text('Réglages'));
     await t.pumpAndSettle();
     expect(find.text('Nouvelle question'), findsOneWidget);
+    expect(find.text('Sous l’heure'), findsNothing);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('iPhone : la question d’abord, le widget expliqué', (t) async {
+    await preparer(t);
+    await t.pumpWidget(ShamsApp(planning: p));
+    await t.pump();
+    expect(find.text(p.actuelle.hook.hook), findsOneWidget);
+    expect(find.text('Affichage'), findsNothing);
+    expect(appels, isEmpty);
+
+    await t.tap(find.text('Réglages'));
+    await t.pumpAndSettle();
+    expect(find.text('Sous l’heure'), findsOneWidget);
+
+    // Un appui sur le widget ramène l'app au premier plan, sur la question.
+    for (final e in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(e);
+    }
+    await t.pump();
+    expect(find.text(p.actuelle.hook.hook), findsOneWidget);
+    expect(find.text('Sous l’heure'), findsNothing);
+    expect(t.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

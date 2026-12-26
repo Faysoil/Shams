@@ -57,10 +57,10 @@ class NotificationShams : BroadcastReceiver() {
             // Ne demande pas l'heure exacte : le changement peut avoir un peu de retard.
             alarme(contexte).setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                PlanningWidget.debutCreneau(PlanningWidget.creneau(maintenant) + 1) + 1000,
+                PlanningNotification.debutCreneau(PlanningNotification.creneau(maintenant) + 1) + 1000,
                 changement(contexte),
             )
-            val q = PlanningWidget.question(contexte, maintenant) ?: return
+            val q = PlanningNotification.question(contexte, maintenant) ?: return
             creerCanal(contexte)
             gestionnaire(contexte).notify(NUMERO, construire(contexte, modele, q))
         }
@@ -72,7 +72,7 @@ class NotificationShams : BroadcastReceiver() {
             } else {
                 Notification.Builder(contexte)
             }
-            n.setSmallIcon(R.drawable.livre_blanc)
+            n.setSmallIcon(R.drawable.soleil_blanc)
                 .setColor(Color.rgb(148, 72, 26))
                 .setContentTitle(q.hookCourt)
                 .setShowWhen(false) // Sinon l'heure prend la place de la question.

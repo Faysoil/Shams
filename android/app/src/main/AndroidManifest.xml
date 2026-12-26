@@ -29,50 +29,6 @@
             </intent-filter>
         </activity>
         <receiver
-            android:name=".WidgetRiche"
-            android:exported="false"
-            android:label="@string/widget_riche">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_riche" />
-        </receiver>
-
-        <receiver
-            android:name=".WidgetCompact"
-            android:exported="false"
-            android:label="@string/widget_compact">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_compact" />
-        </receiver>
-
-        <receiver
-            android:name=".WidgetDiscret"
-            android:exported="false"
-            android:label="@string/widget_discret">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_discret" />
-        </receiver>
-        <receiver
             android:name=".NotificationShams"
             android:exported="false">
             <intent-filter>

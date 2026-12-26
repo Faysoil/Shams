@@ -5,9 +5,8 @@ import org.json.JSONArray
 import java.util.Calendar
 import java.util.TimeZone
 
-/** Ce qu'un widget affiche. */
+/** Ce que la notification affiche. */
 data class Question(
-    val hook: String,
     val hookCourt: String,
     val accroche: String,
     val reference: String,
@@ -20,7 +19,7 @@ data class Question(
  * L'app décide de l'ordre (lib/planning.dart) et l'enregistre ici. Les créneaux
  * doivent être calculés exactement comme dans l'app : 6 h, 14 h et 22 h.
  */
-object PlanningWidget {
+object PlanningNotification {
     private const val PREFS = "shams_widget"
     private const val ORDRE = "ordre"
     private const val DEPART = "depart"
@@ -70,7 +69,6 @@ object PlanningWidget {
         val h = (0 until hooks.length()).map(hooks::getJSONObject)
             .let { tous -> tous.find { it.getInt("id") == id } ?: tous[position % tous.size] }
         return Question(
-            hook = h.getString("hook"),
             hookCourt = h.getString("hook_court"),
             accroche = h.getString("accroche"),
             reference = "${h.getString("sourate")} · v. ${h.getString("versets").replace('-', '–')}",

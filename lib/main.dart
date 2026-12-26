@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'hooks.dart';
 import 'planning.dart';
@@ -11,12 +10,11 @@ import 'widget_android.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final hooks = await chargerHooks(rootBundle);
-  final prefs = await SharedPreferences.getInstance();
-  final parWidget = await WidgetAndroid.ouvertParWidget();
+  final parNotification = await WidgetAndroid.ouvertParNotification();
   runApp(
     ShamsApp(
-      planning: Planning(hooks: hooks, prefs: prefs),
-      surQuestion: parWidget,
+      planning: Planning(hooks: hooks),
+      surQuestion: parNotification,
     ),
   );
 }
@@ -26,7 +24,7 @@ class ShamsApp extends StatelessWidget {
 
   final Planning planning;
 
-  /// Ouvre l'app sur la réponse au lieu du choix du widget.
+  /// Ouvre l'app sur la réponse au lieu du choix de l'affichage.
   final bool surQuestion;
 
   @override

@@ -284,11 +284,7 @@ class _Apercu extends StatelessWidget {
                   color: _noir,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
-                  Icons.menu_book_outlined,
-                  color: lueur,
-                  size: 24,
-                ),
+                child: const Icon(Icons.wb_sunny, color: lueur, size: 24),
               ),
               Expanded(
                 child: Column(

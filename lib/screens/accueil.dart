@@ -6,13 +6,12 @@ import '../planning.dart';
 import '../theme.dart';
 import '../widget_android.dart';
 import 'choix_widget.dart';
-import 'passees.dart';
 import 'question.dart';
 import 'reglages.dart';
 
 /// Les onglets. Se met à jour tout seul quand la question change.
 ///
-/// Sur Android, l'app s'ouvre sur le choix du widget. Ailleurs, cet onglet
+/// Sur Android, l'app s'ouvre sur le choix de l'affichage. Ailleurs, cet onglet
 /// n'existe pas et elle s'ouvre sur la question.
 class Accueil extends StatefulWidget {
   const Accueil({super.key, required this.planning, this.surQuestion = false});
@@ -34,16 +33,23 @@ class _AccueilState extends State<Accueil> {
   @override
   void initState() {
     super.initState();
-    _cycle = AppLifecycleListener(onResume: () => setState(_programmer));
+    _cycle = AppLifecycleListener(onRestart: _revenir);
     WidgetAndroid.surOuverture(_montrerQuestion);
     _programmer();
   }
 
-  /// Après un appui sur le widget.
+  /// Après un appui sur la notification.
   void _montrerQuestion() {
     Navigator.of(context).popUntil((r) => r.isFirst);
     setState(() => _onglet = _ongletQuestion);
   }
+
+  void _revenir() => setState(() {
+    // Le widget iPhone ne fait que rouvrir l'app : elle revient donc toujours
+    // sur la question.
+    if (!WidgetAndroid.disponible) _onglet = _ongletQuestion;
+    _programmer();
+  });
 
   void _programmer() {
     _minuteur?.cancel();
@@ -66,15 +72,13 @@ class _AccueilState extends State<Accueil> {
 
   @override
   Widget build(BuildContext context) {
-    final p = widget.planning;
-    final actuelle = p.actuelle;
+    final actuelle = widget.planning.actuelle;
     return Scaffold(
       body: IndexedStack(
         index: _onglet,
         children: [
           if (WidgetAndroid.disponible) const ChoixWidget(),
           QuestionVue(key: ValueKey(actuelle.debut), hook: actuelle.hook),
-          PasseesVue(passees: p.passees, maintenant: p.maintenant()),
           const ReglagesVue(),
         ],
       ),
@@ -95,16 +99,12 @@ class _AccueilState extends State<Accueil> {
           destinations: [
             if (WidgetAndroid.disponible)
               const NavigationDestination(
-                icon: Icon(Icons.widgets_outlined),
-                label: 'Widget',
+                icon: Icon(Icons.lock_clock_outlined),
+                label: 'Affichage',
               ),
             const NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
+              icon: Icon(Icons.wb_sunny_outlined),
               label: 'Question',
-            ),
-            const NavigationDestination(
-              icon: Icon(Icons.schedule),
-              label: 'Passées',
             ),
             const NavigationDestination(
               icon: Icon(Icons.tune),

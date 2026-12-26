@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/widget_fond" />
+    <background android:drawable="@color/fond_icone" />
     <foreground>
         <inset
-            android:drawable="@drawable/livre_dore"
-            android:inset="28%" />
+            android:drawable="@drawable/soleil_dore"
+            android:inset="25%" />
     </foreground>
 </adaptive-icon>

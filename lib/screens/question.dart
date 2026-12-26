@@ -125,29 +125,3 @@ class _Verset extends StatelessWidget {
     ],
   );
 }
-
-/// Une question passée, ouverte par-dessus la liste.
-class QuestionPage extends StatelessWidget {
-  const QuestionPage({super.key, required this.hook});
-
-  final Hook hook;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Stack(
-      children: [
-        QuestionVue(hook: hook),
-        const SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(12),
-            child: Material(
-              color: nuit,
-              shape: CircleBorder(),
-              child: BackButton(color: Colors.white),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}

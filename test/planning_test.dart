@@ -1,18 +1,14 @@
-import 'dart:math';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shams/dates.dart';
 import 'package:shams/hooks.dart';
 import 'package:shams/planning.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-Hook h(int id) => Hook(
+Hook hook(int id) => Hook(
   id: id,
-  hook: 'q$id',
-  hookCourt: 'q$id',
+  hook: 'Question $id',
+  hookCourt: 'Question $id',
   accroche: '',
-  sourate: 's',
-  versets: '1-2', //
+  sourate: 'Test',
+  versets: '1',
   reponse: '',
   explication: '',
   extraits: const [],
@@ -20,118 +16,65 @@ Hook h(int id) => Hook(
 );
 
 void main() {
-  late DateTime horloge;
-  late SharedPreferences prefs;
-
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    prefs = await SharedPreferences.getInstance();
-    horloge = DateTime(2026, 12, 25, 14, 27);
-  });
-
-  Planning creer(int n, {int graine = 1}) => Planning(
-    hooks: [for (var i = 1; i <= n; i++) h(i)],
-    prefs: prefs,
-    hasard: Random(graine),
-    maintenant: () => horloge,
-  );
-
-  test('les créneaux commencent à 6 h, 14 h et 22 h', () {
-    DateTime debut(int hh, int mm) =>
-        Planning.debutCreneau(Planning.creneau(DateTime(2026, 12, 25, hh, mm)));
-    expect(debut(5, 59), DateTime(2026, 12, 24, 22));
-    expect(debut(0, 0), DateTime(2026, 12, 24, 22));
-    expect(debut(6, 0), DateTime(2026, 12, 25, 6));
-    expect(debut(13, 59), DateTime(2026, 12, 25, 6));
-    expect(debut(14, 0), DateTime(2026, 12, 25, 14));
-    expect(debut(22, 0), DateTime(2026, 12, 25, 22));
-    // Mêmes valeurs que dans WidgetsTest.kt.
+  /// Mêmes valeurs que dans NotificationTest.kt et RunnerTests.swift.
+  test('créneaux de 6 h, 14 h et 22 h', () {
     expect(Planning.creneau(DateTime(2026, 12, 25, 14, 27)), 62437);
     expect(Planning.creneau(DateTime(2026, 12, 25, 5, 59)), 62435);
-    expect(creer(3).prochainChangement, DateTime(2026, 12, 25, 22));
+    expect(Planning.debutCreneau(62435), DateTime(2026, 12, 24, 22));
+    expect(Planning.debutCreneau(62436), DateTime(2026, 12, 25, 6));
+    expect(Planning.debutCreneau(62437), DateTime(2026, 12, 25, 14));
   });
 
-  test('toutes les questions passent avant une répétition', () {
-    final p = creer(10);
-    final vues = <int>[];
-    for (var i = 0; i < 40; i++) {
-      vues.add(p.actuelle.hook.id);
-      horloge = p.prochainChangement;
-    }
-    for (var t = 0; t < 4; t++) {
-      expect(vues.sublist(t * 10, t * 10 + 10).toSet(), hasLength(10));
-    }
-    for (var i = 1; i < vues.length; i++) {
-      expect(vues[i], isNot(vues[i - 1]));
-    }
-  });
-
-  test('la question reste la même après un redémarrage', () {
-    final avant = creer(10).actuelle.hook.id;
-    expect(creer(10, graine: 99).actuelle.hook.id, avant);
-  });
-
-  test('les questions passées sont dans le bon ordre', () {
-    final p = creer(5);
-    final premiere = p.actuelle;
-    expect(p.passees, isEmpty);
-    horloge = p.prochainChangement;
-    final deuxieme = p.actuelle;
-    horloge = p.prochainChangement;
-    expect(p.passees, [deuxieme, premiere]);
-  });
-
-  test('longue absence : historique limité, question stable', () {
-    final p = creer(4);
-    p.actuelle;
-    horloge = horloge.add(const Duration(days: 400));
-    final q = p.actuelle;
-    expect(p.passees.length, Planning.maxPassees);
-    expect(p.actuelle, q);
-    expect(creer(4, graine: 7).actuelle.hook.id, q.hook.id);
-  });
-
-  test('une question retirée ou ajoutée ne casse rien', () {
-    creer(6).actuelle;
-    final p = creer(3);
-    for (var i = 0; i < 30; i++) {
-      final id = p.actuelle.hook.id;
-      expect(id, lessThanOrEqualTo(3));
-      horloge = p.prochainChangement;
-      expect(p.actuelle.hook.id, isNot(id));
-    }
-    creer(8).actuelle;
-  });
-
-  test('les nouvelles questions passent avant les anciennes', () {
-    final actuelle = creer(3).actuelle.hook.id;
-    final p = creer(13);
-    expect(p.actuelle.hook.id, actuelle);
-    final suite = <int>{};
-    for (var i = 0; i < 10; i++) {
-      horloge = p.prochainChangement;
-      suite.add(p.actuelle.hook.id);
-    }
-    expect(suite, {for (var i = 4; i <= 13; i++) i});
-  });
-
-  test('heure qui recule et question unique', () {
-    final p = creer(1);
-    p.actuelle;
-    horloge = horloge.subtract(const Duration(days: 2));
-    expect(p.actuelle.hook.id, 1);
-    expect(p.passees, isEmpty);
-  });
-
-  test('dates en français', () {
+  /// Mêmes valeurs que dans RunnerTests.swift.
+  test('même ordre que le widget iPhone', () {
+    final ids = [for (var i = 1; i <= 10; i++) i];
     expect(
-      momentRelatif(DateTime(2026, 12, 25, 6), horloge),
-      'Aujourd’hui, 6:00',
+      [for (var n = 62437; n < 62457; n++) Planning.idPour(n, ids)],
+      [2, 8, 5, 3, 9, 2, 8, 10, 7, 6, 5, 1, 4, 9, 2, 1, 5, 6, 4, 3],
     );
-    expect(momentRelatif(DateTime(2026, 12, 24, 22), horloge), 'Hier, 22:00');
+  });
+
+  test('chaque question une fois par tour, jamais deux fois de suite', () {
+    for (final taille in [3, 4, 50]) {
+      final ids = [for (var i = 1; i <= taille; i++) i];
+      final debut = 60000 ~/ taille * taille;
+      final suite = [
+        for (var i = 0; i < taille * 200; i++) Planning.idPour(debut + i, ids),
+      ];
+      for (var i = 0; i < suite.length; i += taille) {
+        expect(suite.skip(i).take(taille).toSet(), hasLength(taille));
+      }
+      for (var i = 1; i < suite.length; i++) {
+        expect(suite[i], isNot(suite[i - 1]));
+      }
+    }
+  });
+
+  test('la question suit l’horloge et la notification Android', () {
+    var horloge = DateTime(2026, 12, 25, 14, 27);
+    final p = Planning(
+      hooks: [for (var i = 1; i <= 10; i++) hook(i)],
+      maintenant: () => horloge,
+    );
+    final (ordre, depart) = p.ordre;
+    expect(depart, 62437);
+    expect(ordre, hasLength(Planning.avance + 1));
+    expect(p.prochainChangement, DateTime(2026, 12, 25, 22));
+    for (var i = 0; i < 30; i++) {
+      expect(p.actuelle.hook.id, ordre[i]);
+      expect(p.actuelle.debut, Planning.debutCreneau(depart + i));
+      horloge = p.prochainChangement;
+    }
+  });
+
+  test('une ou deux questions suffisent', () {
+    expect(Planning.idPour(62437, [7]), 7);
     expect(
-      momentRelatif(DateTime(2026, 12, 23, 14), horloge),
-      '23 déc., 14:00',
+      {
+        Planning.idPour(62436, [1, 2]),
+        Planning.idPour(62437, [1, 2]),
+      },
+      {1, 2},
     );
   });
 }
