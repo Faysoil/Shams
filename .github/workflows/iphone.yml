@@ -2,7 +2,7 @@ name: iPhone
 
 on:
   push:
-    branches: [main]
+    branches: [main, compilation-intel]
   workflow_dispatch:
 
 permissions:
@@ -10,13 +10,13 @@ permissions:
 
 # Seul le dernier envoi compte.
 concurrency:
-  group: iphone
+  group: iphone-intel
   cancel-in-progress: true
 
 jobs:
   iphone:
-    runs-on: macos-latest
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
