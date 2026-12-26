@@ -66,10 +66,6 @@ class MainActivity : FlutterActivity() {
                         ouvrir(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                         reponse.success(null)
                     }
-                    "testerChangement" -> {
-                        NotificationShams.tester(applicationContext, (appel.arguments as Int) * 1000L)
-                        reponse.success(null)
-                    }
                     "demarrageAuto" -> {
                         ouvrir(
                             Intent().setComponent(

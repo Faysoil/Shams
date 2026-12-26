@@ -22,14 +22,7 @@ import java.io.IOException
  */
 class NotificationShams : BroadcastReceiver() {
     /** L'heure du changement, un redémarrage, ou un changement d'heure. */
-    override fun onReceive(contexte: Context, intent: Intent) {
-        if (intent.action == TEST) {
-            val modele = modele(contexte) ?: return
-            montrer(contexte, modele, PlanningNotification.creneau(System.currentTimeMillis()) + 1)
-        } else {
-            afficher(contexte)
-        }
-    }
+    override fun onReceive(contexte: Context, intent: Intent) = afficher(contexte)
 
     companion object {
         private const val PREFS = "shams_notification"
@@ -37,7 +30,6 @@ class NotificationShams : BroadcastReceiver() {
         private const val VUE = "vue"
         private const val CANAL = "question"
         private const val NUMERO = 1
-        private const val TEST = "com.shams.shams.TEST"
 
         /** `null` si la notification n'est pas activée. */
         fun modele(contexte: Context): String? = prefs(contexte).getString(MODELE, null)
@@ -84,13 +76,6 @@ class NotificationShams : BroadcastReceiver() {
             val creneau = PlanningNotification.creneau(System.currentTimeMillis())
             reveiller(contexte, PlanningNotification.debutCreneau(creneau + 1) + 1000, changement(contexte))
         }
-
-        /** Montre la question suivante dans [delai] ms, pour vérifier que le téléphone laisse faire. */
-        fun tester(contexte: Context, delai: Long) = reveiller(
-            contexte,
-            System.currentTimeMillis() + delai,
-            changement(contexte, TEST),
-        )
 
         /**
          * À l'heure pile si le téléphone l'autorise, donc si l'app est exemptée des
@@ -177,9 +162,9 @@ class NotificationShams : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        private fun changement(contexte: Context, action: String? = null) = PendingIntent.getBroadcast(
+        private fun changement(contexte: Context) = PendingIntent.getBroadcast(
             contexte, 0,
-            Intent(contexte, NotificationShams::class.java).setAction(action),
+            Intent(contexte, NotificationShams::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 

@@ -95,8 +95,17 @@ class _AccueilState extends State<Accueil> {
       body: IndexedStack(
         index: _onglet,
         children: [
-          if (EcranVerrouille.disponible) const ChoixWidget(),
-          QuestionVue(key: ValueKey(actuelle.debut), hook: actuelle.hook),
+          if (EcranVerrouille.disponible)
+            ChoixWidget(
+              prochaine: widget.planning.prochainChangement,
+              maintenant: widget.planning.maintenant,
+            ),
+          QuestionVue(
+            key: ValueKey(actuelle.debut),
+            hook: actuelle.hook,
+            prochaine: widget.planning.prochainChangement,
+            maintenant: widget.planning.maintenant,
+          ),
           const ReglagesVue(),
         ],
       ),

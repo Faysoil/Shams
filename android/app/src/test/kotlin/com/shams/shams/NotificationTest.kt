@@ -149,20 +149,6 @@ class NotificationTest {
         assertEquals(0L, exacte.windowLengthMs)
     }
 
-    @Test
-    fun `le test montre la question suivante, puis tout redevient normal`() {
-        PlanningNotification.enregistrer(contexte, listOf(1, 2), creneau)
-        NotificationShams.activer(contexte, "classique")
-        val avant = texte(Notification.EXTRA_TITLE)
-        NotificationShams.tester(contexte, 1000)
-        assertEquals(2, alarmes.scheduledAlarms.size)
-
-        NotificationShams().onReceive(contexte, Intent("com.shams.shams.TEST"))
-        assertEquals("Quraych · v. 1–4", texte(Notification.EXTRA_TEXT))
-        NotificationShams.afficher(contexte)
-        assertEquals(avant, texte(Notification.EXTRA_TITLE))
-    }
-
     /** Rendu d'Android d'origine, écrit dans build/apercus. Xiaomi a son propre style. */
     @Test
     fun `rendu`() {

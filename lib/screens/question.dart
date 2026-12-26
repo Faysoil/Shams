@@ -1,14 +1,25 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../compte_a_rebours.dart';
 import '../hooks.dart';
 import '../theme.dart';
 
 /// La question, sa réponse, l'histoire et les versets.
 class QuestionVue extends StatelessWidget {
-  const QuestionVue({super.key, required this.hook});
+  const QuestionVue({
+    super.key,
+    required this.hook,
+    required this.prochaine,
+    this.maintenant = DateTime.now,
+  });
 
   final Hook hook;
+
+  /// L'heure de la question suivante.
+  final DateTime prochaine;
+  final DateTime Function() maintenant;
+
   @override
   Widget build(BuildContext context) {
     final extraits = hook.extraits;
@@ -17,7 +28,17 @@ class QuestionVue extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _Entete(hook: hook),
+          Stack(
+            children: [
+              _Entete(hook: hook),
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 14,
+                left: 22,
+                right: 22,
+                child: CompteARebours(prochaine, maintenant),
+              ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 26, 22, 36),
             child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import '../compte_a_rebours.dart';
 import '../ecran_verrouille.dart';
 
 const _orange = Color(0xFFE08A3E);
@@ -10,7 +11,15 @@ const _clair = Color(0xFFDCCFC9);
 
 /// La page principale sur Android : le choix entre les 3 notifications.
 class ChoixWidget extends StatefulWidget {
-  const ChoixWidget({super.key});
+  const ChoixWidget({
+    super.key,
+    required this.prochaine,
+    required this.maintenant,
+  });
+
+  /// L'heure de la question suivante.
+  final DateTime prochaine;
+  final DateTime Function() maintenant;
 
   @override
   State<ChoixWidget> createState() => _ChoixWidgetState();
@@ -99,6 +108,7 @@ class _ChoixWidgetState extends State<ChoixWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 6,
                       children: [
+                        CompteARebours(widget.prochaine, widget.maintenant),
                         Semantics(
                           header: true,
                           child: Text(

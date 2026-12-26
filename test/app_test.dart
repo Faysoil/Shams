@@ -7,6 +7,7 @@ import 'package:shams/hooks.dart';
 import 'package:shams/main.dart';
 import 'package:shams/planning.dart';
 import 'package:shams/screens/question.dart';
+import 'package:shams/compte_a_rebours.dart';
 import 'package:shams/ecran_verrouille.dart';
 
 void main() {
@@ -26,6 +27,19 @@ void main() {
     }
   });
 
+  final dans3h = DateTime.now().add(const Duration(hours: 3));
+
+  test('durée courte', () {
+    expect([1, 59, 60, 65, 135, 540].map(dureeCourte), [
+      '1 min',
+      '59 min',
+      '1 h',
+      '1 h 05',
+      '2 h 15',
+      '9 h',
+    ]);
+  });
+
   testWidgets('l’interprétation s’affiche si elle existe', (t) async {
     t.view.physicalSize = const Size(400, 5000);
     t.view.devicePixelRatio = 1;
@@ -36,7 +50,9 @@ void main() {
     final j = (jsonDecode(brut) as List).first as Map<String, dynamic>;
     Future<void> montrer(Map<String, dynamic> j) => t.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: QuestionVue(hook: Hook.fromJson(j))),
+        home: Scaffold(
+          body: QuestionVue(hook: Hook.fromJson(j), prochaine: dans3h),
+        ),
       ),
     );
 
@@ -58,7 +74,7 @@ void main() {
       await t.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: QuestionVue(key: ValueKey(h.id), hook: h),
+            body: QuestionVue(key: ValueKey(h.id), hook: h, prochaine: dans3h),
           ),
         ),
       );
@@ -119,6 +135,7 @@ void main() {
       await t.pumpWidget(ShamsApp(planning: p));
       await t.pumpAndSettle();
       expect(find.text('Choisis ton modèle'), findsOneWidget);
+      expect(find.text('Prochaine question dans 1 min'), findsOneWidget);
       expect(find.text(p.actuelle.hook.hook), findsNothing);
       final (ordre, depart) = p.ordre;
       expect(appels.firstWhere((a) => a.method == 'synchroniser').arguments, {
@@ -155,7 +172,10 @@ void main() {
     expect(find.textContaining('Verrouille ton téléphone'), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Activer le démarrage automatique'));
+    await t.scrollUntilVisible(
+      find.text('Activer le démarrage automatique'),
+      100,
+    );
     await t.pumpAndSettle();
     await t.tap(find.text('Activer le démarrage automatique'));
     expect(appels.map((a) => a.method), contains('demarrageAuto'));
@@ -214,6 +234,8 @@ void main() {
     await t.pump();
     expect(find.text('La réponse'), findsOneWidget);
 
+    expect(find.text('Prochaine question dans 1 min'), findsOneWidget);
+
     // À 15 h, la question change toute seule.
     horloge = DateTime(2026, 12, 25, 15, 0, 1);
     await t.pump(const Duration(seconds: 3));
@@ -221,15 +243,19 @@ void main() {
     expect(find.text(p.actuelle.hook.hook), findsOneWidget);
     expect(find.text(premiere), findsNothing);
     expect(vues(), [124874, 124875]);
+    expect(find.text('Prochaine question dans 3 h'), findsOneWidget);
+    horloge = DateTime(2026, 12, 25, 15, 44, 59, 500);
+    await t.pump(const Duration(seconds: 60));
+    expect(find.text('Prochaine question dans 2 h 16'), findsOneWidget);
+    horloge = DateTime(2026, 12, 25, 15, 45);
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Prochaine question dans 2 h 15'), findsOneWidget);
 
     expect(find.text('Passées'), findsNothing);
     await t.tap(find.text('Réglages'));
     await t.pumpAndSettle();
     expect(find.text('Nouvelle question'), findsOneWidget);
     expect(find.text('Sous l’heure'), findsNothing);
-    await t.tap(find.text('Tester le changement (2 min)'));
-    expect(appels.last.method, 'testerChangement');
-    expect(appels.last.arguments, 120);
     expect(t.takeException(), isNull);
   });
 

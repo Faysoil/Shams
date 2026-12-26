@@ -71,11 +71,6 @@ class EcranVerrouille {
   /// Ouvre la liste des apps que le téléphone n'endort pas.
   static Future<void> ouvrirBatterie() => canal.invokeMethod<void>('batterie');
 
-  /// Montre la question suivante après [delai], par le même chemin que le vrai
-  /// changement. Seulement pour les développeurs.
-  static Future<void> testerChangement(Duration delai) =>
-      canal.invokeMethod<void>('testerChangement', delai.inSeconds);
-
   static Future<void> ouvrirDemarrageAuto() =>
       canal.invokeMethod<void>('demarrageAuto');
 

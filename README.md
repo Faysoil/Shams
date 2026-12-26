@@ -7,7 +7,7 @@ Une question sur le Coran toutes les 3 heures, de 6 h à 21 h, avec sa réponse 
 1. Installer [Flutter](https://docs.flutter.dev/get-started/install) (projet créé avec la version 3.50.4).
 2. Dans ce dossier : `flutter pub get`, puis `flutter run`.
 
-Quitter `flutter run` arrête l'app de force, et Android annule alors le prochain changement de question. Rouvre Shams depuis son icône pour le reprogrammer. En mode debug, Réglages contient un bouton pour tester le changement en 2 minutes.
+Quitter `flutter run` arrête l'app de force, et Android annule alors le prochain changement de question. Rouvre Shams depuis son icône pour le reprogrammer.
 
 Tests : `flutter test`, et pour la notification, dans le dossier `android` : `./gradlew :app:testDebugUnitTest` (`gradlew.bat` sur Windows).
 
