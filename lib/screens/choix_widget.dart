@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
-import '../widget_android.dart';
+import '../ecran_verrouille.dart';
 
 const _orange = Color(0xFFE08A3E);
 const _noir = Color(0xFF1B1214);
@@ -39,7 +39,7 @@ class _ChoixWidgetState extends State<ChoixWidget> {
   }
 
   Future<void> _lireEtat() async {
-    final e = await WidgetAndroid.etat();
+    final e = await EcranVerrouille.etat();
     if (!mounted) return;
     setState(() {
       _affiche = e.modele;
@@ -52,16 +52,16 @@ class _ChoixWidgetState extends State<ChoixWidget> {
     setState(() => _enCours = true);
     try {
       if (modele == _affiche) {
-        await WidgetAndroid.desactiver();
+        await EcranVerrouille.desactiver();
         _dire('La question n’est plus affichée.');
-      } else if (await WidgetAndroid.activer(modele)) {
+      } else if (await EcranVerrouille.activer(modele)) {
         _dire('C’est fait. Verrouille ton téléphone pour la voir.');
       } else {
         _dire(
           'Les notifications de Shams sont bloquées.',
           SnackBarAction(
             label: 'Autoriser',
-            onPressed: WidgetAndroid.ouvrirReglagesNotification,
+            onPressed: EcranVerrouille.ouvrirReglagesNotification,
           ),
         );
       }
@@ -106,7 +106,7 @@ class _ChoixWidgetState extends State<ChoixWidget> {
                         ),
                         Text(
                           'La question s’affiche sur ton écran verrouillé, '
-                          'sous l’heure.',
+                          'jusqu’à ce que tu lises la réponse.',
                           style: texte(16, couleur: _clair),
                         ),
                       ],
@@ -168,7 +168,7 @@ class _AideXiaomi extends StatelessWidget {
           style: texte(15, couleur: _clair),
         ),
         TextButton(
-          onPressed: WidgetAndroid.ouvrirDemarrageAuto,
+          onPressed: EcranVerrouille.ouvrirDemarrageAuto,
           style: TextButton.styleFrom(
             foregroundColor: lueur,
             padding: EdgeInsets.zero,
@@ -241,7 +241,7 @@ class _Option extends StatelessWidget {
                       ),
                       if (affiche)
                         Text(
-                          'Affichée',
+                          'Activée',
                           style: texte(15, couleur: lueur, gras: true),
                         ),
                     ],

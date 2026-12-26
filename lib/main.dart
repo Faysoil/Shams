@@ -5,12 +5,12 @@ import 'hooks.dart';
 import 'planning.dart';
 import 'screens/accueil.dart';
 import 'theme.dart';
-import 'widget_android.dart';
+import 'ecran_verrouille.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final hooks = await chargerHooks(rootBundle);
-  final parNotification = await WidgetAndroid.ouvertParNotification();
+  final parNotification = await EcranVerrouille.ouvertParNotification();
   runApp(
     ShamsApp(
       planning: Planning(hooks: hooks),

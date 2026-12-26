@@ -57,8 +57,12 @@ jobs:
       - name: Compiler pour un vrai iPhone, sans signature
         run: |
           flutter build ios --release --no-codesign
+          # Signature vide, pour garder l'App Group au moment d'installer l'app.
+          app=build/ios/iphoneos/Runner.app
+          codesign -f -s - --entitlements ios/ShamsWidget/ShamsWidget.entitlements "$app/PlugIns/ShamsWidget.appex"
+          codesign -f -s - --entitlements ios/Runner/Runner.entitlements "$app"
           mkdir Payload
-          cp -R build/ios/iphoneos/Runner.app Payload/
+          cp -R "$app" Payload/
           zip -qry Shams-non-signe.ipa Payload
 
       - uses: actions/upload-artifact@v4

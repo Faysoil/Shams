@@ -15,9 +15,12 @@ enum Modele {
   final String detail;
 }
 
-class WidgetAndroid {
+/// Le lien avec l'écran verrouillé : la notification sur Android, le widget sur
+/// iPhone.
+class EcranVerrouille {
   static const canal = MethodChannel('shams/widget');
 
+  /// `true` si l'app gère elle-même l'affichage : seulement sur Android.
   static bool get disponible =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
@@ -30,6 +33,13 @@ class WidgetAndroid {
       'ordre': ordre,
       'depart': depart,
     });
+  }
+
+  /// La réponse du créneau [creneau] vient d'être vue : l'écran verrouillé ne
+  /// montre plus rien jusqu'à la question suivante.
+  static Future<void> reponseVue(int creneau) async {
+    if (!disponible && defaultTargetPlatform != TargetPlatform.iOS) return;
+    await canal.invokeMethod<void>('reponseVue', creneau);
   }
 
   /// Le modèle affiché, ou `null`, et si c'est un téléphone Xiaomi.

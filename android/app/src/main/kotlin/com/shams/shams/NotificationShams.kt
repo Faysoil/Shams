@@ -18,7 +18,7 @@ import java.io.IOException
  * La question sur l'écran verrouillé, sous l'heure.
  *
  * 3 modèles : `minimaliste`, `classique` et `illustree`. La notification reste
- * affichée et change en même temps que la question de l'app.
+ * affichée jusqu'à ce que la réponse soit vue, et revient avec la question suivante.
  */
 class NotificationShams : BroadcastReceiver() {
     /** L'heure du changement, un redémarrage, ou un changement d'heure. */
@@ -27,6 +27,7 @@ class NotificationShams : BroadcastReceiver() {
     companion object {
         private const val PREFS = "shams_notification"
         private const val MODELE = "modele"
+        private const val VUE = "vue"
         private const val CANAL = "question"
         private const val NUMERO = 1
 
@@ -34,7 +35,14 @@ class NotificationShams : BroadcastReceiver() {
         fun modele(contexte: Context): String? = prefs(contexte).getString(MODELE, null)
 
         fun activer(contexte: Context, modele: String) {
-            prefs(contexte).edit().putString(MODELE, modele).apply()
+            // Remet la question même si sa réponse est déjà vue : on vient de le demander.
+            prefs(contexte).edit().putString(MODELE, modele).remove(VUE).apply()
+            afficher(contexte)
+        }
+
+        /** Retire la question du créneau `creneau` jusqu'à la suivante. */
+        fun reponseVue(contexte: Context, creneau: Int) {
+            prefs(contexte).edit().putInt(VUE, creneau).apply()
             afficher(contexte)
         }
 
@@ -54,12 +62,17 @@ class NotificationShams : BroadcastReceiver() {
         fun afficher(contexte: Context) {
             val modele = modele(contexte) ?: return
             val maintenant = System.currentTimeMillis()
+            val creneau = PlanningNotification.creneau(maintenant)
             // Ne demande pas l'heure exacte : le changement peut avoir un peu de retard.
             alarme(contexte).setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                PlanningNotification.debutCreneau(PlanningNotification.creneau(maintenant) + 1) + 1000,
+                PlanningNotification.debutCreneau(creneau + 1) + 1000,
                 changement(contexte),
             )
+            if (prefs(contexte).getInt(VUE, -1) == creneau) {
+                gestionnaire(contexte).cancel(NUMERO)
+                return
+            }
             val q = PlanningNotification.question(contexte, maintenant) ?: return
             creerCanal(contexte)
             gestionnaire(contexte).notify(NUMERO, construire(contexte, modele, q))

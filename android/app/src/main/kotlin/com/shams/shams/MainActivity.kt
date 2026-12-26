@@ -32,6 +32,10 @@ class MainActivity : FlutterActivity() {
                         NotificationShams.afficher(applicationContext)
                         reponse.success(null)
                     }
+                    "reponseVue" -> {
+                        NotificationShams.reponseVue(applicationContext, appel.arguments as Int)
+                        reponse.success(null)
+                    }
                     "ouvertParNotification" -> reponse.success(ouvertParNotification(intent))
                     "etat" -> reponse.success(
                         mapOf(

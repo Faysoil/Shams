@@ -4,6 +4,8 @@ import WidgetKit
 struct Entree: TimelineEntry {
   let date: Date
   let question: Question
+  /// L'heure de la question suivante, si la réponse de celle-ci est déjà vue.
+  var prochaine: Int? = nil
 }
 
 struct Fournisseur: TimelineProvider {
@@ -39,7 +41,11 @@ struct Fournisseur: TimelineProvider {
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<Entree>) -> Void) {
     let n = Planning.creneau(Date())
-    completion(Timeline(entries: (n..<n + Self.avance).map(entree), policy: .atEnd))
+    var entrees = (n..<n + Self.avance).map(entree)
+    if Partage.vue == n {
+      entrees[0].prochaine = Planning.heure(n + 1)
+    }
+    completion(Timeline(entries: entrees, policy: .atEnd))
   }
 }
 
@@ -48,9 +54,10 @@ struct ShamsWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "ShamsWidget", provider: Fournisseur()) { entree in
       if #available(iOS 17.0, *) {
-        VueShams(question: entree.question).containerBackground(.clear, for: .widget)
+        VueShams(question: entree.question, prochaine: entree.prochaine)
+          .containerBackground(.clear, for: .widget)
       } else {
-        VueShams(question: entree.question)
+        VueShams(question: entree.question, prochaine: entree.prochaine)
       }
     }
     .configurationDisplayName("Shams")

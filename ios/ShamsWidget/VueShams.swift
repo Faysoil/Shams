@@ -4,8 +4,28 @@ import WidgetKit
 /// La question sous l'heure. iOS choisit la couleur, blanche par défaut.
 struct VueShams: View {
   let question: Question
+  /// Une app ne peut pas retirer son widget : une fois la réponse vue, il annonce
+  /// seulement l'heure de la question suivante.
+  var prochaine: Int? = nil
 
   var body: some View {
+    Group {
+      if let prochaine {
+        HStack(spacing: 5) {
+          Image(systemName: "sun.max.fill")
+          Text("Prochaine question à \(prochaine) h").minimumScaleFactor(0.7)
+        }
+        .font(.system(size: 13, weight: .medium))
+        .lineLimit(1)
+        .opacity(0.7)
+      } else {
+        laQuestion
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+  }
+
+  private var laQuestion: some View {
     VStack(alignment: .leading, spacing: 2) {
       HStack(spacing: 4) {
         Image(systemName: "sun.max.fill")
@@ -19,6 +39,5 @@ struct VueShams: View {
         .minimumScaleFactor(0.75)
         .widgetAccentable()
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
   }
 }

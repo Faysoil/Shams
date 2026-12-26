@@ -33,9 +33,12 @@ enum Planning {
   static func debutCreneau(_ n: Int, fuseau: TimeZone = .current) -> Date {
     let jour = Date(timeIntervalSince1970: Double(n / 3) * 86_400)
     var c = calendrier(utc).dateComponents([.year, .month, .day], from: jour)
-    c.hour = 6 + (n % 3) * 8
+    c.hour = heure(n)
     return calendrier(fuseau).date(from: c)!
   }
+
+  /// 6, 14 ou 22.
+  static func heure(_ n: Int) -> Int { 6 + (n % 3) * 8 }
 
   /// L'id de la question du créneau `n`.
   static func id(creneau n: Int, ids: [Int]) -> Int {

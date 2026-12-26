@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shams/hooks.dart';
 import 'package:shams/main.dart';
 import 'package:shams/planning.dart';
-import 'package:shams/widget_android.dart';
+import 'package:shams/ecran_verrouille.dart';
 
 void main() {
   testWidgets('Hook.json est valide', (t) async {
@@ -39,7 +39,7 @@ void main() {
     etat = {'modele': null, 'xiaomi': true};
     autorise = true;
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      WidgetAndroid.canal,
+      EcranVerrouille.canal,
       (appel) async {
         appels.add(appel);
         switch (appel.method) {
@@ -56,6 +56,12 @@ void main() {
     );
   }
 
+  /// Les créneaux dont la réponse a été signalée comme vue.
+  List<Object?> vues() => [
+    for (final a in appels)
+      if (a.method == 'reponseVue') a.arguments,
+  ];
+
   const bouton = 'Afficher sur l’écran verrouillé';
 
   testWidgets(
@@ -71,6 +77,7 @@ void main() {
         'ordre': ordre,
         'depart': depart,
       });
+      expect(vues(), isEmpty);
 
       await t.binding.defaultBinaryMessenger.handlePlatformMessage(
         'shams/widget',
@@ -82,6 +89,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Choisis ton modèle'), findsNothing);
       expect(find.text(p.actuelle.hook.hook), findsOneWidget);
+      expect(vues(), [Planning.creneau(horloge)]);
       expect(t.takeException(), isNull);
     },
   );
@@ -90,7 +98,7 @@ void main() {
     await preparer(t);
     await t.pumpWidget(ShamsApp(planning: p));
     await t.pumpAndSettle();
-    expect(find.text('Affichée'), findsNothing);
+    expect(find.text('Activée'), findsNothing);
     expect(find.text('Ouvrir ce réglage'), findsNothing);
 
     await t.tap(find.text(bouton));
@@ -111,7 +119,7 @@ void main() {
     await t.tap(find.text(bouton));
     await t.pumpAndSettle();
     expect(etat['modele'], 'illustree');
-    expect(find.text('Affichée'), findsOneWidget);
+    expect(find.text('Activée'), findsOneWidget);
 
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
@@ -129,7 +137,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text(bouton));
     await t.pumpAndSettle();
-    expect(find.text('Affichée'), findsNothing);
+    expect(find.text('Activée'), findsNothing);
     await t.tap(find.text('Autoriser'));
     await t.pumpAndSettle();
     expect(appels.map((a) => a.method), contains('reglagesNotification'));
@@ -141,6 +149,7 @@ void main() {
     final premiere = p.actuelle.hook.hook;
     await t.pumpWidget(ShamsApp(planning: p, surQuestion: true));
     expect(find.text(premiere), findsOneWidget);
+    expect(vues(), [62436]);
     await t.drag(find.byType(ListView).first, const Offset(0, -500));
     await t.pump();
     expect(find.text('La réponse'), findsOneWidget);
@@ -151,6 +160,7 @@ void main() {
     expect(p.actuelle.hook.hook, isNot(premiere));
     expect(find.text(p.actuelle.hook.hook), findsOneWidget);
     expect(find.text(premiere), findsNothing);
+    expect(vues(), [62436, 62437]);
 
     expect(find.text('Passées'), findsNothing);
     await t.tap(find.text('Réglages'));
@@ -160,13 +170,48 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('une question qui change en arrière-plan n’est pas vue', (
+    t,
+  ) async {
+    await preparer(t);
+    addTearDown(
+      () => t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
+    await t.pumpWidget(ShamsApp(planning: p));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Question'));
+    await t.pump();
+    expect(vues(), [62436]);
+
+    for (final e in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(e);
+    }
+    horloge = DateTime(2026, 12, 25, 14, 0, 1);
+    await t.pump(const Duration(seconds: 3));
+    expect(vues(), [62436]);
+
+    for (final e in const [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(e);
+    }
+    await t.pump();
+    expect(vues(), [62436, 62437]);
+  });
+
   testWidgets('iPhone : la question d’abord, le widget expliqué', (t) async {
     await preparer(t);
     await t.pumpWidget(ShamsApp(planning: p));
     await t.pump();
     expect(find.text(p.actuelle.hook.hook), findsOneWidget);
     expect(find.text('Affichage'), findsNothing);
-    expect(appels, isEmpty);
+    expect(appels.map((a) => a.method), ['reponseVue']);
 
     await t.tap(find.text('Réglages'));
     await t.pumpAndSettle();

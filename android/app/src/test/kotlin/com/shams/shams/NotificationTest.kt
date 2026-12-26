@@ -104,6 +104,32 @@ class NotificationTest {
         assertFalse(NotificationShams.autorisee(contexte))
     }
 
+    @Test
+    fun `disparaît une fois la réponse vue, jusqu'à la question suivante`() {
+        PlanningNotification.enregistrer(contexte, listOf(1, 2), creneau)
+        NotificationShams.activer(contexte, "classique")
+        assertNotNull(affichee)
+
+        NotificationShams.reponseVue(contexte, creneau)
+        assertNull(affichee)
+        assertEquals(PlanningNotification.debutCreneau(creneau + 1) + 1000, alarmes.peekNextScheduledAlarm()!!.triggerAtMs)
+
+        // Ni un redémarrage ni l'ouverture de l'app ne la remettent.
+        NotificationShams().onReceive(contexte, Intent(Intent.ACTION_BOOT_COMPLETED))
+        NotificationShams.afficher(contexte)
+        assertNull(affichee)
+        assertEquals("classique", NotificationShams.modele(contexte))
+
+        // La réponse vue était celle d'avant : la nouvelle question s'affiche.
+        NotificationShams.reponseVue(contexte, creneau - 1)
+        assertNotNull(affichee)
+
+        // Choisir un modèle remet la question.
+        NotificationShams.reponseVue(contexte, creneau)
+        NotificationShams.activer(contexte, "minimaliste")
+        assertNotNull(affichee)
+    }
+
     /** Rendu d'Android d'origine, écrit dans build/apercus. Xiaomi a son propre style. */
     @Test
     fun `rendu`() {

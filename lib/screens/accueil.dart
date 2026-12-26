@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../planning.dart';
 import '../theme.dart';
-import '../widget_android.dart';
+import '../ecran_verrouille.dart';
 import 'choix_widget.dart';
 import 'question.dart';
 import 'reglages.dart';
@@ -24,7 +24,7 @@ class Accueil extends StatefulWidget {
 }
 
 class _AccueilState extends State<Accueil> {
-  static int get _ongletQuestion => WidgetAndroid.disponible ? 1 : 0;
+  static int get _ongletQuestion => EcranVerrouille.disponible ? 1 : 0;
 
   late var _onglet = widget.surQuestion ? _ongletQuestion : 0;
   Timer? _minuteur;
@@ -33,28 +33,46 @@ class _AccueilState extends State<Accueil> {
   @override
   void initState() {
     super.initState();
-    _cycle = AppLifecycleListener(onRestart: _revenir);
-    WidgetAndroid.surOuverture(_montrerQuestion);
+    _cycle = AppLifecycleListener(
+      onRestart: _revenir,
+      onResume: _signalerReponseVue,
+    );
+    EcranVerrouille.surOuverture(_montrerQuestion);
     _programmer();
   }
 
   /// Après un appui sur la notification.
   void _montrerQuestion() {
     Navigator.of(context).popUntil((r) => r.isFirst);
-    setState(() => _onglet = _ongletQuestion);
+    _ouvrirOnglet(_ongletQuestion);
   }
 
   void _revenir() => setState(() {
     // Le widget iPhone ne fait que rouvrir l'app : elle revient donc toujours
     // sur la question.
-    if (!WidgetAndroid.disponible) _onglet = _ongletQuestion;
+    if (!EcranVerrouille.disponible) _onglet = _ongletQuestion;
     _programmer();
   });
+
+  void _ouvrirOnglet(int onglet) {
+    setState(() => _onglet = onglet);
+    _signalerReponseVue();
+  }
+
+  /// Seulement si la réponse est vraiment à l'écran.
+  void _signalerReponseVue() {
+    final etat = WidgetsBinding.instance.lifecycleState;
+    final devant = etat == null || etat == AppLifecycleState.resumed;
+    if (_onglet != _ongletQuestion || !devant) return;
+    final p = widget.planning;
+    EcranVerrouille.reponseVue(Planning.creneau(p.maintenant()));
+  }
 
   void _programmer() {
     _minuteur?.cancel();
     final p = widget.planning;
-    WidgetAndroid.synchroniser(p);
+    _signalerReponseVue();
+    EcranVerrouille.synchroniser(p);
     _minuteur = Timer(
       p.prochainChangement.difference(p.maintenant()) +
           const Duration(seconds: 1),
@@ -66,7 +84,7 @@ class _AccueilState extends State<Accueil> {
   void dispose() {
     _minuteur?.cancel();
     _cycle.dispose();
-    WidgetAndroid.surOuverture(null);
+    EcranVerrouille.surOuverture(null);
     super.dispose();
   }
 
@@ -77,7 +95,7 @@ class _AccueilState extends State<Accueil> {
       body: IndexedStack(
         index: _onglet,
         children: [
-          if (WidgetAndroid.disponible) const ChoixWidget(),
+          if (EcranVerrouille.disponible) const ChoixWidget(),
           QuestionVue(key: ValueKey(actuelle.debut), hook: actuelle.hook),
           const ReglagesVue(),
         ],
@@ -95,9 +113,9 @@ class _AccueilState extends State<Accueil> {
         ),
         child: NavigationBar(
           selectedIndex: _onglet,
-          onDestinationSelected: (i) => setState(() => _onglet = i),
+          onDestinationSelected: _ouvrirOnglet,
           destinations: [
-            if (WidgetAndroid.disponible)
+            if (EcranVerrouille.disponible)
               const NavigationDestination(
                 icon: Icon(Icons.lock_clock_outlined),
                 label: 'Affichage',

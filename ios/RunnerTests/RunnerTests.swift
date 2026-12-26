@@ -16,6 +16,7 @@ struct RunnerTests {
   @Test func creneaux() {
     #expect(Planning.creneau(date(25, 14, 27), fuseau: paris) == 62437)
     #expect(Planning.creneau(date(25, 5, 59), fuseau: paris) == 62435)
+    #expect((62435...62437).map(Planning.heure) == [22, 6, 14])
     #expect(Planning.debutCreneau(62435, fuseau: paris) == date(24, 22))
     #expect(Planning.debutCreneau(62436, fuseau: paris) == date(25, 6))
     #expect(Planning.debutCreneau(62437, fuseau: paris) == date(25, 14))
@@ -33,17 +34,23 @@ struct RunnerTests {
     let questions = try JSONDecoder().decode([Question].self, from: Data(contentsOf: hooks))
     #expect(!questions.isEmpty)
     for question in questions {
-      let rendu = ImageRenderer(
-        content: VueShams(question: question)
-          .frame(width: 160, height: 72)
-          .foregroundStyle(.white)
-          .padding(12)
-          .background(Color(red: 0.17, green: 0.11, blue: 0.13)))
-      rendu.scale = 3
-      let png = try #require(rendu.uiImage?.pngData())
-      if let dossier = ProcessInfo.processInfo.environment["CAPTURES"] {
-        try png.write(to: URL(fileURLWithPath: "\(dossier)/widget-\(question.id).png"))
-      }
+      try enregistrer(VueShams(question: question), "widget-\(question.id)")
+    }
+    try enregistrer(VueShams(question: questions[0], prochaine: 22), "widget-vu")
+  }
+
+  @MainActor private func enregistrer(_ vue: VueShams, _ nom: String) throws {
+    let rendu = ImageRenderer(
+      content:
+        vue
+        .frame(width: 160, height: 72)
+        .foregroundStyle(.white)
+        .padding(12)
+        .background(Color(red: 0.17, green: 0.11, blue: 0.13)))
+    rendu.scale = 3
+    let png = try #require(rendu.uiImage?.pngData())
+    if let dossier = ProcessInfo.processInfo.environment["CAPTURES"] {
+      try png.write(to: URL(fileURLWithPath: "\(dossier)/\(nom).png"))
     }
   }
 }
