@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write # pour la branche « captures »
 
+# Seul le dernier envoi compte.
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+
 jobs:
   iphone:
     runs-on: macos-latest

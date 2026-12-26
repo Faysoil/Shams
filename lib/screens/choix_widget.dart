@@ -322,7 +322,7 @@ class _Apercu extends StatelessWidget {
                       style: texte(13, couleur: encreDouce),
                     ),
                     Text(
-                      'Pourquoi ont-ils dormi 309 ans ?',
+                      'Des jeunes endormis 309 ans ?',
                       style: texte(15, gras: true),
                     ),
                     if (modele != Modele.minimaliste)
