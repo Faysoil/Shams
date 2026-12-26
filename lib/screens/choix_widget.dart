@@ -19,7 +19,8 @@ class ChoixWidget extends StatefulWidget {
 class _ChoixWidgetState extends State<ChoixWidget> {
   Modele? _choisi;
   Modele? _affiche;
-  var _xiaomi = false;
+  var _reglerBatterie = false;
+  var _reglerDemarrage = false;
   var _enCours = false;
   late final AppLifecycleListener _cycle;
 
@@ -43,7 +44,8 @@ class _ChoixWidgetState extends State<ChoixWidget> {
     if (!mounted) return;
     setState(() {
       _affiche = e.modele;
-      _xiaomi = e.xiaomi;
+      _reglerBatterie = e.reglerBatterie;
+      _reglerDemarrage = e.reglerDemarrage;
     });
   }
 
@@ -112,7 +114,11 @@ class _ChoixWidgetState extends State<ChoixWidget> {
                       ],
                     ),
                   ),
-                  if (_xiaomi && _affiche != null) const _AideXiaomi(),
+                  if (_affiche != null && (_reglerBatterie || _reglerDemarrage))
+                    _Reglages(
+                      batterie: _reglerBatterie,
+                      demarrage: _reglerDemarrage,
+                    ),
                   for (final m in Modele.values)
                     _Option(
                       modele: m,
@@ -147,9 +153,13 @@ class _ChoixWidgetState extends State<ChoixWidget> {
   );
 }
 
-/// Xiaomi arrête les apps en arrière-plan, sauf si on les autorise.
-class _AideXiaomi extends StatelessWidget {
-  const _AideXiaomi();
+/// Certains téléphones endorment les apps fermées, et la question ne change plus.
+/// Montre seulement les réglages qui manquent.
+class _Reglages extends StatelessWidget {
+  const _Reglages({required this.batterie, required this.demarrage});
+
+  final bool batterie;
+  final bool demarrage;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -163,21 +173,32 @@ class _AideXiaomi extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Sur Xiaomi, active le démarrage automatique de Shams pour que la '
-          'question change même quand l’app est fermée.',
+          'Pour que la question change à l’heure, même quand l’app est fermée :',
           style: texte(15, couleur: _clair),
         ),
-        TextButton(
-          onPressed: EcranVerrouille.ouvrirDemarrageAuto,
-          style: TextButton.styleFrom(
-            foregroundColor: lueur,
-            padding: EdgeInsets.zero,
-            textStyle: texte(16, gras: true),
+        if (batterie)
+          _bouton(
+            'Autoriser en arrière-plan',
+            EcranVerrouille.autoriserBatterie,
           ),
-          child: const Text('Ouvrir ce réglage'),
-        ),
+        if (demarrage)
+          _bouton(
+            'Activer le démarrage automatique',
+            EcranVerrouille.ouvrirDemarrageAuto,
+          ),
       ],
     ),
+  );
+
+  Widget _bouton(String nom, VoidCallback action) => TextButton(
+    onPressed: action,
+    style: TextButton.styleFrom(
+      foregroundColor: lueur,
+      padding: EdgeInsets.zero,
+      alignment: Alignment.centerLeft,
+      textStyle: texte(16, gras: true),
+    ),
+    child: Text(nom),
   );
 }
 

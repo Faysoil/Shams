@@ -15,6 +15,12 @@ enum Modele {
   final String detail;
 }
 
+typedef EtatNotification = ({
+  Modele? modele,
+  bool reglerBatterie,
+  bool reglerDemarrage,
+});
+
 /// Le lien avec l'écran verrouillé : la notification sur Android, le widget sur
 /// iPhone.
 class EcranVerrouille {
@@ -42,12 +48,14 @@ class EcranVerrouille {
     await canal.invokeMethod<void>('reponseVue', creneau);
   }
 
-  /// Le modèle affiché, ou `null`, et si c'est un téléphone Xiaomi.
-  static Future<({Modele? modele, bool xiaomi})> etat() async {
+  /// Le modèle choisi, ou `null`, et les réglages du téléphone à changer pour que
+  /// la question change à l'heure.
+  static Future<EtatNotification> etat() async {
     final e = await canal.invokeMapMethod<String, Object?>('etat') ?? const {};
     return (
       modele: Modele.values.asNameMap()[e['modele']],
-      xiaomi: e['xiaomi'] == true,
+      reglerBatterie: e['reglerBatterie'] == true,
+      reglerDemarrage: e['reglerDemarrage'] == true,
     );
   }
 
@@ -59,6 +67,15 @@ class EcranVerrouille {
 
   static Future<void> ouvrirReglagesNotification() =>
       canal.invokeMethod<void>('reglagesNotification');
+
+  /// Demande à Android de ne pas endormir l'app.
+  static Future<void> autoriserBatterie() =>
+      canal.invokeMethod<void>('batterie');
+
+  /// Montre la question suivante après [delai], par le même chemin que le vrai
+  /// changement. Seulement pour les développeurs.
+  static Future<void> testerChangement(Duration delai) =>
+      canal.invokeMethod<void>('testerChangement', delai.inSeconds);
 
   static Future<void> ouvrirDemarrageAuto() =>
       canal.invokeMethod<void>('demarrageAuto');

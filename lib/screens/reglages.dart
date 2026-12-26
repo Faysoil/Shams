@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ecran_verrouille.dart';
 import '../theme.dart';
 
 class ReglagesVue extends StatelessWidget {
@@ -30,8 +31,33 @@ class ReglagesVue extends StatelessWidget {
             ],
           ),
         ),
+      if (kDebugMode && EcranVerrouille.disponible) const _TestChangement(),
       if (defaultTargetPlatform == TargetPlatform.iOS) const _SousLHeure(),
     ],
+  );
+}
+
+/// Absent de la version publiée : vérifie sans attendre 3 heures que le téléphone
+/// laisse la question changer quand l'app est fermée.
+class _TestChangement extends StatelessWidget {
+  const _TestChangement();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 18),
+    child: OutlinedButton(
+      onPressed: () {
+        EcranVerrouille.testerChangement(const Duration(minutes: 2));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Ferme l’app et verrouille : la question change dans 2 minutes.',
+            ),
+          ),
+        );
+      },
+      child: const Text('Tester le changement (2 min)'),
+    ),
   );
 }
 

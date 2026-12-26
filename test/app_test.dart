@@ -36,7 +36,7 @@ void main() {
       maintenant: () => horloge,
     );
     appels = [];
-    etat = {'modele': null, 'xiaomi': true};
+    etat = {'modele': null, 'reglerBatterie': true, 'reglerDemarrage': true};
     autorise = true;
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       EcranVerrouille.canal,
@@ -99,7 +99,7 @@ void main() {
     await t.pumpWidget(ShamsApp(planning: p));
     await t.pumpAndSettle();
     expect(find.text('Activée'), findsNothing);
-    expect(find.text('Ouvrir ce réglage'), findsNothing);
+    expect(find.text('Activer le démarrage automatique'), findsNothing);
 
     await t.tap(find.text(bouton));
     await t.pumpAndSettle();
@@ -107,10 +107,22 @@ void main() {
     expect(find.textContaining('Verrouille ton téléphone'), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Ouvrir ce réglage'));
+    await t.ensureVisible(find.text('Activer le démarrage automatique'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Ouvrir ce réglage'));
+    await t.tap(find.text('Activer le démarrage automatique'));
     expect(appels.map((a) => a.method), contains('demarrageAuto'));
+    await t.ensureVisible(find.text('Autoriser en arrière-plan'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Autoriser en arrière-plan'));
+    expect(appels.last.method, 'batterie');
+
+    // Au retour, un réglage fait disparaît de la liste.
+    etat['reglerBatterie'] = false;
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(find.text('Autoriser en arrière-plan'), findsNothing);
+    expect(find.text('Activer le démarrage automatique'), findsOneWidget);
 
     await t.scrollUntilVisible(find.text('Illustrée'), 200);
     await t.pumpAndSettle();
@@ -167,6 +179,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Nouvelle question'), findsOneWidget);
     expect(find.text('Sous l’heure'), findsNothing);
+    await t.tap(find.text('Tester le changement (2 min)'));
+    expect(appels.last.method, 'testerChangement');
+    expect(appels.last.arguments, 120);
     expect(t.takeException(), isNull);
   });
 

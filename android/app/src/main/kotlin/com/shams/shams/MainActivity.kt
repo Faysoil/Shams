@@ -1,12 +1,15 @@
 package com.shams.shams
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -41,7 +44,9 @@ class MainActivity : FlutterActivity() {
                         mapOf(
                             "modele" to NotificationShams.modele(this@MainActivity)
                                 ?.takeIf { NotificationShams.autorisee(this@MainActivity) },
-                            "xiaomi" to Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true),
+                            "reglerBatterie" to !getSystemService(PowerManager::class.java)
+                                .isIgnoringBatteryOptimizations(packageName),
+                            "reglerDemarrage" to demarrageAutoARegler(this@MainActivity),
                         ),
                     )
                     "activer" -> activer(appel.arguments as String, reponse)
@@ -54,6 +59,19 @@ class MainActivity : FlutterActivity() {
                             Intent("android.settings.APP_NOTIFICATION_SETTINGS")
                                 .putExtra("android.provider.extra.APP_PACKAGE", packageName),
                         )
+                        reponse.success(null)
+                    }
+                    "batterie" -> {
+                        @SuppressLint("BatteryLife")
+                        val demande = Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.fromParts("package", packageName, null),
+                        )
+                        ouvrir(demande)
+                        reponse.success(null)
+                    }
+                    "testerChangement" -> {
+                        NotificationShams.tester(applicationContext, (appel.arguments as Int) * 1000L)
                         reponse.success(null)
                     }
                     "demarrageAuto" -> {
@@ -71,6 +89,12 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+    }
+
+    /** Au retour des réglages, le changement peut devenir plus précis. */
+    override fun onResume() {
+        super.onResume()
+        NotificationShams.programmer(applicationContext)
     }
 
     /** Un appui sur la notification pendant que l'app est déjà ouverte. */
@@ -124,6 +148,23 @@ class MainActivity : FlutterActivity() {
         /** Rouvrir l'app depuis les apps récentes n'est pas un appui sur la notification. */
         fun ouvertParNotification(intent: Intent) = intent.action == OUVRIR_QUESTION &&
             intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+
+        /**
+         * Xiaomi, Redmi et Poco arrêtent les apps en arrière-plan sans ce réglage.
+         * Si le téléphone ne dit pas s'il est activé, on le propose toujours.
+         */
+        @SuppressLint("PrivateApi")
+        private fun demarrageAutoARegler(contexte: Context): Boolean {
+            if (!Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) return false
+            return try {
+                val etat = Class.forName("android.miui.AppOpsUtils")
+                    .getMethod("getApplicationAutoStart", Context::class.java, String::class.java)
+                    .invoke(null, contexte, contexte.packageName)
+                etat != 0
+            } catch (_: ReflectiveOperationException) {
+                true
+            }
+        }
 
         const val OUVRIR_QUESTION = "com.shams.shams.OUVRIR_QUESTION"
         private const val DEMANDE = 1

@@ -22,6 +22,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 import java.util.Calendar
 
@@ -128,6 +129,38 @@ class NotificationTest {
         NotificationShams.reponseVue(contexte, creneau)
         NotificationShams.activer(contexte, "minimaliste")
         assertNotNull(affichee)
+    }
+
+    @Test
+    fun `à l'heure pile seulement si le téléphone l'autorise`() {
+        PlanningNotification.enregistrer(contexte, listOf(1, 2), creneau)
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        NotificationShams.activer(contexte, "classique")
+        val approx = alarmes.peekNextScheduledAlarm()!!
+        assertTrue(approx.isAllowWhileIdle)
+        assertTrue(approx.windowLengthMs != 0L)
+
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        NotificationShams.programmer(contexte)
+        val exacte = alarmes.peekNextScheduledAlarm()!!
+        assertEquals(1, alarmes.scheduledAlarms.size)
+        assertEquals(approx.triggerAtMs, exacte.triggerAtMs)
+        assertTrue(exacte.isAllowWhileIdle)
+        assertEquals(0L, exacte.windowLengthMs)
+    }
+
+    @Test
+    fun `le test montre la question suivante, puis tout redevient normal`() {
+        PlanningNotification.enregistrer(contexte, listOf(1, 2), creneau)
+        NotificationShams.activer(contexte, "classique")
+        val avant = texte(Notification.EXTRA_TITLE)
+        NotificationShams.tester(contexte, 1000)
+        assertEquals(2, alarmes.scheduledAlarms.size)
+
+        NotificationShams().onReceive(contexte, Intent("com.shams.shams.TEST"))
+        assertEquals("Quraych · v. 1–4", texte(Notification.EXTRA_TEXT))
+        NotificationShams.afficher(contexte)
+        assertEquals(avant, texte(Notification.EXTRA_TITLE))
     }
 
     /** Rendu d'Android d'origine, écrit dans build/apercus. Xiaomi a son propre style. */
