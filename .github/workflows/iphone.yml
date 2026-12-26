@@ -2,10 +2,11 @@ name: iPhone
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # pour la branche « captures »
 
 jobs:
   iphone:
@@ -42,11 +43,16 @@ jobs:
           sleep 20
           xcrun simctl io "$SIMULATEUR" screenshot "$RUNNER_TEMP/captures/app.png"
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: captures
-          path: ${{ runner.temp }}/captures
+      # Toujours un seul commit, sur une branche à part.
+      - name: Publier les captures sur la branche « captures »
+        run: |
+          cd "$RUNNER_TEMP/captures"
+          git init -q -b captures
+          git add .
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Captures de $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" captures
 
       - name: Compiler pour un vrai iPhone, sans signature
         run: |
