@@ -30,7 +30,7 @@ void main() {
     t.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearAllTestValues);
-    horloge = DateTime(2026, 12, 25, 13, 59, 58);
+    horloge = DateTime(2026, 12, 25, 14, 59, 58);
     p = Planning(
       hooks: (await t.runAsync(() => chargerHooks(rootBundle)))!,
       maintenant: () => horloge,
@@ -149,18 +149,18 @@ void main() {
     final premiere = p.actuelle.hook.hook;
     await t.pumpWidget(ShamsApp(planning: p, surQuestion: true));
     expect(find.text(premiere), findsOneWidget);
-    expect(vues(), [62436]);
+    expect(vues(), [124874]);
     await t.drag(find.byType(ListView).first, const Offset(0, -500));
     await t.pump();
     expect(find.text('La réponse'), findsOneWidget);
 
-    // À 14 h, la question change toute seule.
-    horloge = DateTime(2026, 12, 25, 14, 0, 1);
+    // À 15 h, la question change toute seule.
+    horloge = DateTime(2026, 12, 25, 15, 0, 1);
     await t.pump(const Duration(seconds: 3));
     expect(p.actuelle.hook.hook, isNot(premiere));
     expect(find.text(p.actuelle.hook.hook), findsOneWidget);
     expect(find.text(premiere), findsNothing);
-    expect(vues(), [62436, 62437]);
+    expect(vues(), [124874, 124875]);
 
     expect(find.text('Passées'), findsNothing);
     await t.tap(find.text('Réglages'));
@@ -181,7 +181,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Question'));
     await t.pump();
-    expect(vues(), [62436]);
+    expect(vues(), [124874]);
 
     for (final e in const [
       AppLifecycleState.inactive,
@@ -190,9 +190,9 @@ void main() {
     ]) {
       t.binding.handleAppLifecycleStateChanged(e);
     }
-    horloge = DateTime(2026, 12, 25, 14, 0, 1);
+    horloge = DateTime(2026, 12, 25, 15, 0, 1);
     await t.pump(const Duration(seconds: 3));
-    expect(vues(), [62436]);
+    expect(vues(), [124874]);
 
     for (final e in const [
       AppLifecycleState.hidden,
@@ -202,7 +202,7 @@ void main() {
       t.binding.handleAppLifecycleStateChanged(e);
     }
     await t.pump();
-    expect(vues(), [62436, 62437]);
+    expect(vues(), [124874, 124875]);
   });
 
   testWidgets('iPhone : la question d’abord, le widget expliqué', (t) async {

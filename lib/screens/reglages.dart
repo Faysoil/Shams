@@ -12,7 +12,7 @@ class ReglagesVue extends StatelessWidget {
     titrePage: 'Réglages',
     enfants: [
       for (final (nom, valeur) in const [
-        ('Nouvelle question', 'À 6 h, 14 h et 22 h'),
+        ('Nouvelle question', 'Toutes les 3 h, de 6 h à 21 h'),
         ('Langue', 'Français'),
       ])
         Ligne(

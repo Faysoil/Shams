@@ -14,17 +14,17 @@ struct RunnerTests {
   }
 
   @Test func creneaux() {
-    #expect(Planning.creneau(date(25, 14, 27), fuseau: paris) == 62437)
-    #expect(Planning.creneau(date(25, 5, 59), fuseau: paris) == 62435)
-    #expect((62435...62437).map(Planning.heure) == [22, 6, 14])
-    #expect(Planning.debutCreneau(62435, fuseau: paris) == date(24, 22))
-    #expect(Planning.debutCreneau(62436, fuseau: paris) == date(25, 6))
-    #expect(Planning.debutCreneau(62437, fuseau: paris) == date(25, 14))
+    #expect(Planning.creneau(date(25, 14, 27), fuseau: paris) == 124874)
+    #expect(Planning.creneau(date(25, 5, 59), fuseau: paris) == 124871)
+    #expect((124871...124877).map(Planning.heure) == [21, 6, 9, 12, 15, 18, 21])
+    #expect(Planning.debutCreneau(124871, fuseau: paris) == date(24, 21))
+    #expect(Planning.debutCreneau(124872, fuseau: paris) == date(25, 6))
+    #expect(Planning.debutCreneau(124874, fuseau: paris) == date(25, 12))
   }
 
   @Test func memeOrdreQueLApp() {
-    let suite = (62437..<62457).map { Planning.id(creneau: $0, ids: Array(1...10)) }
-    #expect(suite == [2, 8, 5, 3, 9, 2, 8, 10, 7, 6, 5, 1, 4, 9, 2, 1, 5, 6, 4, 3])
+    let suite = (124874..<124894).map { Planning.id(creneau: $0, ids: Array(1...10)) }
+    #expect(suite == [4, 9, 6, 1, 7, 10, 3, 2, 10, 5, 1, 4, 9, 6, 8, 7, 9, 5, 10, 7])
   }
 
   /// Vérifie que Hook.json se lit et enregistre une image du widget de chaque question.
@@ -36,7 +36,7 @@ struct RunnerTests {
     for question in questions {
       try enregistrer(VueShams(question: question), "widget-\(question.id)")
     }
-    try enregistrer(VueShams(question: questions[0], prochaine: 22), "widget-vu")
+    try enregistrer(VueShams(question: questions[0], prochaine: 21), "widget-vu")
   }
 
   @MainActor private func enregistrer(_ vue: VueShams, _ nom: String) throws {

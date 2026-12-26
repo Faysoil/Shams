@@ -3,7 +3,8 @@ import 'hooks.dart';
 /// Une question et l'heure à laquelle elle est apparue.
 typedef Passage = ({Hook hook, DateTime debut});
 
-/// Décide quelle question s'affiche : une nouvelle à 6 h, 14 h et 22 h.
+/// Décide quelle question s'affiche : une nouvelle toutes les 3 heures,
+/// de 6 h à 21 h. Celle de 21 h reste toute la nuit.
 ///
 /// Les questions sont mélangées à chaque tour, et aucune ne revient avant la fin
 /// du tour. L'ordre dépend seulement de la date et des ids : le widget iPhone
@@ -17,37 +18,42 @@ class Planning {
 
   /// 90 jours d'avance, pour que l'écran verrouillé d'Android suive sans ouvrir
   /// l'app.
-  static const avance = 270;
+  static const avance = 90 * parJour;
+
+  /// À 6 h, 9 h, 12 h, 15 h, 18 h et 21 h.
+  static const parJour = 6;
 
   final Map<int, Hook> _parId;
   final DateTime Function() maintenant;
 
-  /// Numéro du créneau de 8 heures, calculé sur l'heure locale.
+  /// Numéro du créneau, calculé sur l'heure locale.
   static int creneau(DateTime t) {
     final jour =
         DateTime.utc(t.year, t.month, t.day).millisecondsSinceEpoch ~/
         Duration.millisecondsPerDay;
-    // Avant 6 h, on est encore dans le créneau de 22 h de la veille.
-    return jour * 3 + (t.hour + 2) ~/ 8 - 1;
+    // Avant 6 h, on est encore dans le créneau de 21 h de la veille.
+    return jour * parJour + (t.hour < 6 ? -1 : (t.hour - 6) ~/ 3);
   }
 
   static DateTime debutCreneau(int n) {
     final j = DateTime.fromMillisecondsSinceEpoch(
-      (n ~/ 3) * Duration.millisecondsPerDay,
+      (n ~/ parJour) * Duration.millisecondsPerDay,
       isUtc: true,
     );
-    return DateTime(j.year, j.month, j.day, 6 + (n % 3) * 8);
+    return DateTime(j.year, j.month, j.day, 6 + (n % parJour) * 3);
   }
 
   /// L'id de la question du créneau [n].
-  static int idPour(int n, Iterable<int> ids) {
-    final tour = n ~/ ids.length;
+  static int idPour(int n, Iterable<int> ids) =>
+      _ordreDuTour(n ~/ ids.length, ids)[n % ids.length];
+
+  static List<int> _ordreDuTour(int tour, Iterable<int> ids) {
     final ordre = _melange(tour, ids);
     // Jamais deux fois la même question de suite entre deux tours.
     if (ordre.length > 2 && ordre.first == _melange(tour - 1, ids).last) {
       ordre.insert(1, ordre.removeAt(0));
     }
-    return ordre[n % ids.length];
+    return ordre;
   }
 
   static List<int> _melange(int tour, Iterable<int> ids) {
@@ -77,6 +83,12 @@ class Planning {
   /// Les prochains ids et le créneau du premier, pour la notification Android.
   (List<int>, int) get ordre {
     final n = creneau(maintenant());
-    return ([for (var i = 0; i <= avance; i++) idPour(n + i, _parId.keys)], n);
+    final ids = _parId.keys;
+    final tour = n ~/ ids.length;
+    final dernier = (n + avance) ~/ ids.length;
+    final suite = [
+      for (var t = tour; t <= dernier; t++) ..._ordreDuTour(t, ids),
+    ];
+    return (suite.skip(n % ids.length).take(avance + 1).toList(), n);
   }
 }

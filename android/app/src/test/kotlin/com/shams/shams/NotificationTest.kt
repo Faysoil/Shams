@@ -44,11 +44,11 @@ class NotificationTest {
             clear()
             set(2026, Calendar.DECEMBER, j, h, m)
         }.timeInMillis
-        assertEquals(62437, PlanningNotification.creneau(heure(25, 14, 27)))
-        assertEquals(62435, PlanningNotification.creneau(heure(25, 5, 59)))
-        assertEquals(heure(24, 22), PlanningNotification.debutCreneau(62435))
-        assertEquals(heure(25, 6), PlanningNotification.debutCreneau(62436))
-        assertEquals(heure(25, 14), PlanningNotification.debutCreneau(62437))
+        assertEquals(124874, PlanningNotification.creneau(heure(25, 14, 27)))
+        assertEquals(124871, PlanningNotification.creneau(heure(25, 5, 59)))
+        assertEquals(heure(24, 21), PlanningNotification.debutCreneau(124871))
+        assertEquals(heure(25, 6), PlanningNotification.debutCreneau(124872))
+        assertEquals(heure(25, 12), PlanningNotification.debutCreneau(124874))
     }
 
     @Test

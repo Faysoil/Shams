@@ -21,24 +21,27 @@ struct Question: Decodable {
 
 /// Même calcul que `lib/planning.dart` : il faut toujours les changer ensemble.
 enum Planning {
+  /// À 6 h, 9 h, 12 h, 15 h, 18 h et 21 h.
+  static let parJour = 6
+
   static func creneau(_ date: Date, fuseau: TimeZone = .current) -> Int {
     let c = calendrier(fuseau).dateComponents([.year, .month, .day, .hour], from: date)
     let minuit = calendrier(utc).date(
       from: DateComponents(year: c.year, month: c.month, day: c.day))!
     let jour = Int((minuit.timeIntervalSince1970 / 86_400).rounded())
-    // Avant 6 h, on est encore dans le créneau de 22 h de la veille.
-    return jour * 3 + (c.hour! + 2) / 8 - 1
+    // Avant 6 h, on est encore dans le créneau de 21 h de la veille.
+    let heure = c.hour!
+    return jour * parJour + (heure < 6 ? -1 : (heure - 6) / 3)
   }
 
   static func debutCreneau(_ n: Int, fuseau: TimeZone = .current) -> Date {
-    let jour = Date(timeIntervalSince1970: Double(n / 3) * 86_400)
+    let jour = Date(timeIntervalSince1970: Double(n / parJour) * 86_400)
     var c = calendrier(utc).dateComponents([.year, .month, .day], from: jour)
     c.hour = heure(n)
     return calendrier(fuseau).date(from: c)!
   }
 
-  /// 6, 14 ou 22.
-  static func heure(_ n: Int) -> Int { 6 + (n % 3) * 8 }
+  static func heure(_ n: Int) -> Int { 6 + (n % parJour) * 3 }
 
   /// L'id de la question du créneau `n`.
   static func id(creneau n: Int, ids: [Int]) -> Int {

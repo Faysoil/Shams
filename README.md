@@ -1,6 +1,6 @@
 # Shams
 
-Une question sur le Coran toutes les 8 heures (6 h, 14 h, 22 h), avec sa réponse et les versets.
+Une question sur le Coran toutes les 3 heures, de 6 h à 21 h, avec sa réponse et les versets.
 
 ## Lancer l'app
 
@@ -19,7 +19,7 @@ Tests : `flutter test`, et pour la notification, dans le dossier `android` : `./
 - `.github/workflows/iphone.yml` : compile et teste la version iPhone sur un Mac de GitHub.
 - `lib/ecran_verrouille.dart` : le lien avec les deux. Une fois la réponse vue, la notification disparaît jusqu'à la question suivante, et le widget iPhone affiche « Prochaine question à … » (l'app le lui dit par l'App Group `group.com.shams.shams`).
 
-Les créneaux de 8 heures sont calculés deux fois, dans `planning.dart`, dans `PlanningNotification.kt` (Android) et dans `ios/ShamsWidget/Planning.swift` (iPhone) : il faut les changer ensemble. L'ordre des questions est calculé dans `planning.dart` et `Planning.swift`.
+Les créneaux de 3 heures sont calculés trois fois, dans `planning.dart`, dans `PlanningNotification.kt` (Android) et dans `ios/ShamsWidget/Planning.swift` (iPhone) : il faut les changer ensemble. L'ordre des questions est calculé dans `planning.dart` et `Planning.swift`.
 
 Le texte arabe utilise les signes Unicode standard (U+08F0 à U+08F2 et U+06DF), nécessaires pour un affichage juste avec la police Amiri Quran.
 

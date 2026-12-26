@@ -10,7 +10,7 @@ struct Entree: TimelineEntry {
 
 struct Fournisseur: TimelineProvider {
   /// Une semaine d'avance. iOS redemande la suite tout seul.
-  private static let avance = 21
+  private static let avance = 7 * Planning.parJour
 
   private static let questions: [Question] = {
     guard let url = Bundle.main.url(forResource: "Hook", withExtension: "json"),
