@@ -71,6 +71,7 @@ class NotificationTest {
             assertNull(texte(Notification.EXTRA_TEXT))
             assertEquals(Notification.VISIBILITY_PUBLIC, affichee!!.visibility)
             assertTrue(affichee!!.flags and Notification.FLAG_ONGOING_EVENT != 0)
+            assertTrue(affichee!!.flags and Notification.FLAG_NO_CLEAR != 0)
 
             NotificationShams.activer(contexte, "classique")
             assertTrue(texte(Notification.EXTRA_TEXT)!!.contains("· v."))
@@ -150,7 +151,7 @@ class NotificationTest {
         assertEquals(0L, exacte.windowLengthMs)
     }
 
-    /** Ce que fait Android quand on balaie la notification. */
+    /** Ce que fait Android quand on balaie la notification ou qu'on efface tout. */
     private fun balayer(n: Notification) {
         gestionnaire.cancelAll()
         n.deleteIntent.send()

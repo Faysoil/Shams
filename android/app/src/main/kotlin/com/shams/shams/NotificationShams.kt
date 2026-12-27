@@ -111,7 +111,7 @@ class NotificationShams : BroadcastReceiver() {
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(ouvrirReponse(contexte))
-                // Depuis Android 14, on peut la balayer : elle revient aussitôt.
+                // Certains téléphones l'effacent quand même : elle revient aussitôt.
                 .setDeleteIntent(changement(contexte))
             if (modele != "minimaliste") n.setContentText(q.reference)
             if (modele == "illustree") {
@@ -123,7 +123,8 @@ class NotificationShams : BroadcastReceiver() {
                     )
                 }
             }
-            return n.build()
+            // « Tout effacer » doit aussi la laisser en place.
+            return n.build().apply { flags = flags or Notification.FLAG_NO_CLEAR }
         }
 
         /** Une image de `assets/images`, recadrée deux fois plus large que haute. */
