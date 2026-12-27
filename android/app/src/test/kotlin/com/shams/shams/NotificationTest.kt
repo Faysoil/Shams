@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import org.junit.Assert.assertEquals
@@ -147,6 +148,31 @@ class NotificationTest {
         assertEquals(approx.triggerAtMs, exacte.triggerAtMs)
         assertTrue(exacte.isAllowWhileIdle)
         assertEquals(0L, exacte.windowLengthMs)
+    }
+
+    /** Ce que fait Android quand on balaie la notification. */
+    private fun balayer(n: Notification) {
+        gestionnaire.cancelAll()
+        n.deleteIntent.send()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun `revient aussitôt si on la balaie, sauf si elle n'a plus lieu d'être`() {
+        PlanningNotification.enregistrer(contexte, listOf(1, 2), creneau)
+        NotificationShams.activer(contexte, "classique")
+        val n = affichee!!
+        balayer(n)
+        assertNotNull(affichee)
+
+        NotificationShams.reponseVue(contexte, creneau)
+        balayer(n)
+        assertNull(affichee)
+
+        NotificationShams.activer(contexte, "classique")
+        NotificationShams.desactiver(contexte)
+        balayer(n)
+        assertNull(affichee)
     }
 
     /** Rendu d'Android d'origine, écrit dans build/apercus. Xiaomi a son propre style. */

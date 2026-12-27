@@ -21,7 +21,7 @@ import java.io.IOException
  * affichée jusqu'à ce que la réponse soit vue, et revient avec la question suivante.
  */
 class NotificationShams : BroadcastReceiver() {
-    /** L'heure du changement, un redémarrage, ou un changement d'heure. */
+    /** L'heure du changement, un redémarrage, un changement d'heure, ou un balayage. */
     override fun onReceive(contexte: Context, intent: Intent) = afficher(contexte)
 
     companion object {
@@ -111,6 +111,8 @@ class NotificationShams : BroadcastReceiver() {
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(ouvrirReponse(contexte))
+                // Depuis Android 14, on peut la balayer : elle revient aussitôt.
+                .setDeleteIntent(changement(contexte))
             if (modele != "minimaliste") n.setContentText(q.reference)
             if (modele == "illustree") {
                 image(contexte, q.image)?.let {
