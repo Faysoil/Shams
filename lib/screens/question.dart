@@ -10,19 +10,23 @@ class QuestionVue extends StatelessWidget {
   const QuestionVue({
     super.key,
     required this.hook,
-    required this.prochaine,
+    this.prochaine,
     this.maintenant = DateTime.now,
+    this.ouvrirRecentes,
   });
 
   final Hook hook;
 
-  /// L'heure de la question suivante.
-  final DateTime prochaine;
+  /// L'heure de la question suivante, ou `null` pour une question passée.
+  final DateTime? prochaine;
   final DateTime Function() maintenant;
+  final VoidCallback? ouvrirRecentes;
 
   @override
   Widget build(BuildContext context) {
     final extraits = hook.extraits;
+    final prochaine = this.prochaine;
+    final ouvrirRecentes = this.ouvrirRecentes;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: ListView(
@@ -32,10 +36,28 @@ class QuestionVue extends StatelessWidget {
             children: [
               _Entete(hook: hook),
               Positioned(
-                top: MediaQuery.paddingOf(context).top + 14,
+                top: MediaQuery.paddingOf(context).top + 2,
                 left: 22,
-                right: 22,
-                child: CompteARebours(prochaine, maintenant),
+                right: 10,
+                child: prochaine == null
+                    ? const Align(
+                        alignment: Alignment.centerLeft,
+                        child: BackButton(color: Colors.white),
+                      )
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: CompteARebours(prochaine, maintenant),
+                          ),
+                          if (ouvrirRecentes != null)
+                            IconButton(
+                              onPressed: ouvrirRecentes,
+                              tooltip: 'Questions récentes',
+                              color: Colors.white,
+                              icon: const Icon(Icons.history),
+                            ),
+                        ],
+                      ),
               ),
             ],
           ),

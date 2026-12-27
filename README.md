@@ -15,7 +15,7 @@ Tests : `flutter test`, et pour la notification, dans le dossier `android` : `./
 
 - `assets/Hook.json` : les 180 questions, pas encore relues. Ne jamais changer un `id`, ni enlever la source ou les notes du traducteur (règle de QuranEnc.com).
 - `lib/planning.dart` : choisit la question du moment, dans un ordre mélangé sans répétition.
-- `lib/screens/` : choix de la notification (page principale sur Android), question du moment, réglages.
+- `lib/screens/` : choix de la notification (page principale sur Android), question du moment, questions récentes, réglages.
 - `NotificationShams.kt`, dans `android/app/src/main/kotlin/` : les 3 modèles de notification pour l'écran verrouillé.
 - `ios/ShamsWidget/` : le widget iPhone, sous l'heure de l'écran verrouillé (iOS 16 et plus).
 - `.github/workflows/iphone.yml` : compile et teste la version iPhone sur un Mac de GitHub.

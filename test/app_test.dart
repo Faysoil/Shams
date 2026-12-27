@@ -259,6 +259,40 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('questions récentes : on retrouve celles qu’on a ratées', (
+    t,
+  ) async {
+    await preparer(t);
+    t.view.physicalSize = const Size(360, 1800);
+    await t.pumpWidget(ShamsApp(planning: p, surQuestion: true));
+    final recentes = p.recentes;
+    expect(vues(), [124874]);
+    await t.tap(find.byTooltip('Questions récentes'));
+    await t.pumpAndSettle();
+    // Il est 14 h 59 : la question actuelle est celle de midi.
+    expect(find.text('Aujourd’hui à 9 h'), findsOneWidget);
+    expect(find.text('Aujourd’hui à 6 h'), findsOneWidget);
+    expect(find.text('Hier à 21 h'), findsOneWidget);
+    expect(find.text(p.actuelle.hook.hook), findsNothing);
+
+    // La nouvelle question arrive derrière cette page : elle n'est pas vue.
+    horloge = DateTime(2026, 12, 25, 15, 0, 1);
+    await t.pump(const Duration(seconds: 3));
+    expect(vues(), [124874]);
+
+    await t.tap(find.text(recentes.first.hook.hook));
+    await t.pumpAndSettle();
+    expect(find.text('La réponse'), findsOneWidget);
+    expect(find.textContaining('Prochaine question'), findsNothing);
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    expect(find.text(p.actuelle.hook.hook), findsOneWidget);
+    expect(vues(), [124874, 124875]);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('une question qui change en arrière-plan n’est pas vue', (
     t,
   ) async {

@@ -65,6 +65,12 @@ void main() {
     for (var i = 0; i < 30; i++) {
       expect(p.actuelle.hook.id, ordre[i]);
       expect(p.actuelle.debut, Planning.debutCreneau(depart + i));
+      if (i >= 5) {
+        expect(
+          [for (final r in p.recentes) r.hook.id],
+          [for (var j = 1; j <= 5; j++) ordre[i - j]],
+        );
+      }
       horloge = p.prochainChangement;
     }
   });

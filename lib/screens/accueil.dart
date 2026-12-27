@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../ecran_verrouille.dart';
 import 'choix_widget.dart';
 import 'question.dart';
+import 'recentes.dart';
 import 'reglages.dart';
 
 /// Les onglets. Se met à jour tout seul quand la question change.
@@ -27,6 +28,9 @@ class _AccueilState extends State<Accueil> {
   static int get _ongletQuestion => EcranVerrouille.disponible ? 1 : 0;
 
   late var _onglet = widget.surQuestion ? _ongletQuestion : 0;
+
+  /// La question du moment est alors cachée par une autre page.
+  var _recentesOuvertes = false;
   Timer? _minuteur;
   late final AppLifecycleListener _cycle;
 
@@ -47,12 +51,25 @@ class _AccueilState extends State<Accueil> {
     _ouvrirOnglet(_ongletQuestion);
   }
 
-  void _revenir() => setState(() {
+  void _revenir() {
     // Le widget iPhone ne fait que rouvrir l'app : elle revient donc toujours
     // sur la question.
-    if (!EcranVerrouille.disponible) _onglet = _ongletQuestion;
-    _programmer();
-  });
+    if (!EcranVerrouille.disponible) _montrerQuestion();
+    setState(_programmer);
+  }
+
+  Future<void> _ouvrirRecentes() async {
+    final p = widget.planning;
+    _recentesOuvertes = true;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            RecentesPage(passages: p.recentes, maintenant: p.maintenant()),
+      ),
+    );
+    _recentesOuvertes = false;
+    if (mounted) _signalerReponseVue();
+  }
 
   void _ouvrirOnglet(int onglet) {
     setState(() => _onglet = onglet);
@@ -63,7 +80,7 @@ class _AccueilState extends State<Accueil> {
   void _signalerReponseVue() {
     final etat = WidgetsBinding.instance.lifecycleState;
     final devant = etat == null || etat == AppLifecycleState.resumed;
-    if (_onglet != _ongletQuestion || !devant) return;
+    if (_onglet != _ongletQuestion || _recentesOuvertes || !devant) return;
     final p = widget.planning;
     EcranVerrouille.reponseVue(Planning.creneau(p.maintenant()));
   }
@@ -105,6 +122,7 @@ class _AccueilState extends State<Accueil> {
             hook: actuelle.hook,
             prochaine: widget.planning.prochainChangement,
             maintenant: widget.planning.maintenant,
+            ouvrirRecentes: _ouvrirRecentes,
           ),
           const ReglagesVue(),
         ],

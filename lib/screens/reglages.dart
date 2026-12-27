@@ -60,9 +60,15 @@ class _SousLHeure extends StatelessWidget {
 
 /// Fond blanc, grand titre, puis des lignes.
 class PageSimple extends StatelessWidget {
-  const PageSimple({super.key, required this.titrePage, required this.enfants});
+  const PageSimple({
+    super.key,
+    required this.titrePage,
+    required this.enfants,
+    this.retour = false,
+  });
 
   final String titrePage;
+  final bool retour;
   final List<Widget> enfants;
 
   @override
@@ -73,6 +79,11 @@ class PageSimple extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
         children: [
+          if (retour)
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: BackButton(color: encre),
+            ),
           Semantics(header: true, child: Text(titrePage, style: titre(34))),
           const SizedBox(height: 10),
           ...enfants,

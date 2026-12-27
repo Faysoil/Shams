@@ -75,10 +75,17 @@ class Planning {
 
   DateTime get prochainChangement => debutCreneau(creneau(maintenant()) + 1);
 
-  Passage get actuelle {
+  Passage get actuelle => _passage(creneau(maintenant()));
+
+  /// Les 5 questions d'avant, de la plus récente à la plus ancienne : avec
+  /// l'actuelle, une journée complète.
+  List<Passage> get recentes {
     final n = creneau(maintenant());
-    return (hook: _parId[idPour(n, _parId.keys)]!, debut: debutCreneau(n));
+    return [for (var i = 1; i < parJour; i++) _passage(n - i)];
   }
+
+  Passage _passage(int n) =>
+      (hook: _parId[idPour(n, _parId.keys)]!, debut: debutCreneau(n));
 
   /// Les prochains ids et le créneau du premier, pour la notification Android.
   (List<int>, int) get ordre {
